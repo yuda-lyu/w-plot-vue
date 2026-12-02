@@ -1,11 +1,11 @@
 {
   "name": "w-plot-vue",
-  "version": "1.0.87",
+  "version": "1.0.88",
   "main": "dist/w-plot-vue.umd.js",
   "dependencies": {
-    "w-component-vue": "^2.5.85",
-    "w-highcharts-vue": "^1.0.77",
-    "wsemi": "^1.9.93"
+    "w-component-vue": "^2.5.86",
+    "w-highcharts-vue": "^1.0.78",
+    "wsemi": "^1.9.94"
   },
   "devDependencies": {
     "@vue/cli-plugin-babel": "^5.0.8",
