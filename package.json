@@ -1,11 +1,11 @@
 {
   "name": "w-plot-vue",
-  "version": "1.0.90",
+  "version": "1.0.91",
   "main": "dist/w-plot-vue.umd.js",
   "dependencies": {
-    "w-component-vue": "^2.5.90",
-    "w-highcharts-vue": "^1.0.80",
-    "wsemi": "^1.9.103"
+    "w-component-vue": "^2.5.91",
+    "w-highcharts-vue": "^1.0.81",
+    "wsemi": "^1.9.104"
   },
   "devDependencies": {
     "@vue/cli-plugin-babel": "^5.0.8",
@@ -19,7 +19,7 @@
     "eslint-plugin-promise": "^6.1.1",
     "eslint-plugin-vue": "^9.10.0",
     "vue": "^2.7.16",
-    "w-package-tools": "^1.1.34"
+    "w-package-tools": "^1.1.35"
   },
   "scripts": {
     "serve": "vue-cli-service serve",
