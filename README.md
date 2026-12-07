@@ -9,8 +9,31 @@ A plot component for vue(vue2).
 [![npm download](https://img.shields.io/npm/dm/w-plot-vue.svg)](https://npmjs.org/package/w-plot-vue) 
 [![jsdelivr download](https://img.shields.io/jsdelivr/npm/hm/w-plot-vue.svg)](https://www.jsdelivr.com/package/npm/w-plot-vue)
 
-## Documentation
-To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-plot-vue/global.html).
+## 定位
+
+長條、圓餅、玫瑰圖與圖型切換之Vue2統計圖元件
+
+## 何時用 / 不適用
+
+- 適用:用精簡的 `opt`(`keys`、`rds`)畫長條(`WBar`)、圓餅(`WPie`)、玫瑰圖(`WRose`),不必寫完整 Highcharts 設定
+- 適用:同一份資料讓使用者切換圖型(`WSetOne`、`WSetMulti`),或直接給 Highcharts 設定畫 2D 圖(`WPlot2d`)
+- 不適用:要完整控制 Highcharts 或做時間序列與股價圖者,請用 w-highcharts-vue
+- 不適用:ECharts 或 3D 圖表請用 w-echarts-vue;土柱圖與液化分析請用 w-geo-vue
+
+## API 一覽
+
+<!-- wpt:api:start files=components/WPlotVue.vue -->
+
+| 名稱 | 參數 | 說明 |
+| --- | --- | --- |
+| WBar | [opt] |  |
+| WPie | [opt] |  |
+| WPlot2d | [options] |  |
+| WRose | [opt] |  |
+| WSetMulti | [opt] |  |
+| WSetOne | [opt] |  |
+
+<!-- wpt:api:end -->
 
 ## Example
 To view some examples for more understanding, visit examples:
@@ -86,3 +109,36 @@ new Vue({
     }
 })
 ```
+
+## 用法
+
+`Vue.use` 註冊全部元件後畫長條圖(取自 `src/AppZoneWBar.vue`,只留三個鍵)。注意:`Vue.use` 註冊之 2D 圖標籤為 `w-plot-2-d`,不是 `w-plot-2d`。
+
+```vue
+<template>
+    <w-bar :opt="opt"></w-bar>
+</template>
+
+<script>
+import Vue from 'vue'
+import WPlotVue from 'w-plot-vue'
+
+Vue.use(WPlotVue)
+
+export default {
+    data: function() {
+        return {
+            opt: {
+                width: 400,
+                height: 400,
+                keys: ['USA', 'China', 'Brazil'],
+                rds: [{ name: 'Corn', data: { USA: 406.292, China: 260, Brazil: 107 } }],
+            },
+        }
+    },
+}
+</script>
+```
+
+## Documentation
+To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-plot-vue/global.html).

@@ -1,11 +1,12 @@
 {
   "name": "w-plot-vue",
-  "version": "1.0.92",
+  "version": "1.0.93",
+  "description": "長條、圓餅、玫瑰圖與圖型切換之Vue2統計圖元件",
   "main": "dist/w-plot-vue.umd.js",
   "dependencies": {
-    "w-component-vue": "^2.5.92",
-    "w-highcharts-vue": "^1.0.82",
-    "wsemi": "^1.9.106"
+    "w-component-vue": "^2.5.93",
+    "w-highcharts-vue": "^1.0.83",
+    "wsemi": "^1.9.107"
   },
   "devDependencies": {
     "@vue/cli-plugin-babel": "^5.0.8",
@@ -19,7 +20,7 @@
     "eslint-plugin-promise": "^6.1.1",
     "eslint-plugin-vue": "^9.10.0",
     "vue": "^2.7.16",
-    "w-package-tools": "^1.1.36"
+    "w-package-tools": "^1.1.37"
   },
   "scripts": {
     "serve": "vue-cli-service serve",
@@ -58,7 +59,15 @@
   "keywords": [
     "component",
     "vue",
-    "geo"
+    "geo",
+    "chart",
+    "bar-chart",
+    "pie-chart",
+    "rose-chart",
+    "統計圖",
+    "長條圖",
+    "圓餅圖",
+    "玫瑰圖"
   ],
   "author": "yuda-lyu(semisphere)",
   "license": "MIT"
