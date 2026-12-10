@@ -1,12 +1,12 @@
 {
   "name": "w-plot-vue",
-  "version": "1.0.97",
+  "version": "1.0.98",
   "description": "長條、圓餅、玫瑰圖與圖型切換之Vue2統計圖元件",
   "main": "dist/w-plot-vue.umd.js",
   "dependencies": {
-    "w-component-vue": "^2.5.97",
-    "w-highcharts-vue": "^1.0.87",
-    "wsemi": "^1.9.111"
+    "w-component-vue": "^2.5.98",
+    "w-highcharts-vue": "^1.0.88",
+    "wsemi": "^1.9.112"
   },
   "devDependencies": {
     "@vue/cli-plugin-babel": "^5.0.8",
