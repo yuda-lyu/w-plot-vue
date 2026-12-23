@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-WBar.html">WBar</a></li><li><a href="module-WPie.html">WPie</a></li><li><a href="module-WPlot2d.html">WPlot2d</a></li><li><a href="module-WRose.html">WRose</a></li><li><a href="module-WSetMulti.html">WSetMulti</a></li><li><a href="module-WSetOne.html">WSetOne</a></li></ul><h3>Global</h3><ul><li><a href="global.html#getDefAxis">getDefAxis</a></li><li><a href="global.html#getDefChart">getDefChart</a></li><li><a href="global.html#getDefLegend">getDefLegend</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#setLegendLoc">setLegendLoc</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-WBar.html">WBar</a></li><li><a href="module-WPie.html">WPie</a></li><li><a href="module-WPlot2d.html">WPlot2d</a></li><li><a href="module-WRose.html">WRose</a></li><li><a href="module-WSetMulti.html">WSetMulti</a></li><li><a href="module-WSetOne.html">WSetOne</a></li></ul><h3>Global</h3><ul><li><a href="global.html#getDefAxis">getDefAxis</a></li><li><a href="global.html#getDefChart">getDefChart</a></li><li><a href="global.html#getDefLegend">getDefLegend</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getPicSize">getPicSize</a></li><li><a href="global.html#setLegendLoc">setLegendLoc</a></li></ul>
     
 </nav>
 
@@ -77,13 +77,61 @@
         <td>Object</td>
         <td><code>{}</code></td>
         <td>No</td>
-        <td>輸入設定物件，預設{}</td>
+        <td>輸入Highcharts設定物件，需有給予才會渲染繪圖，其chart須為一般物件(chart為類別實例或寬高為繼承而來者，外框視同未給寬高)，預設{}</td>
+    </tr><tr>
+        <td><code>options.chart.width</code></td>
+        <td>Number</td>
+        <td>-</td>
+        <td>No</td>
+        <td>輸入圖寬數字，單位px，優先於組件width，亦可給數字字串，非有效數字(如'0x10'、'50%'、'500px'、NaN、Infinity)時圖與外框皆使用組件width，不收百分比，預設無</td>
+    </tr><tr>
+        <td><code>options.chart.height</code></td>
+        <td>Number</td>
+        <td>-</td>
+        <td>No</td>
+        <td>輸入圖高數字，單位px，優先於組件height，亦可給數字字串，非有效數字時外框使用組件height，其中'50%'等百分比(只適用於height)仍傳給Highcharts由其依圖寬換算圖高，預設無</td>
+    </tr><tr>
+        <td><code>width</code></td>
+        <td>Number</td>
+        <td><code>400</code></td>
+        <td>No</td>
+        <td>輸入圖寬數字，單位px，非有效數字時使用400，預設400</td>
+    </tr><tr>
+        <td><code>height</code></td>
+        <td>Number</td>
+        <td><code>400</code></td>
+        <td>No</td>
+        <td>輸入圖高數字，單位px，非有效數字時使用400，預設400</td>
     </tr></tbody>
 </table>
 
 
 
 
+
+<h3 class="subsection-title" style="margin-top: 1em" data-jsdoc-vuejs="section-computed">Computed</h3>
+<table data-jsdoc-vuejs="table-computed">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    </thead>
+    <tbody><tr>
+        <td><code>widthInp</code></td>
+        <td>Number</td>
+        <td>回傳實際使用之圖寬數字</td>
+    </tr><tr>
+        <td><code>heightInp</code></td>
+        <td>Number</td>
+        <td>回傳實際使用之圖高數字</td>
+    </tr><tr>
+        <td><code>optionsEff</code></td>
+        <td>Object</td>
+        <td>回傳實際傳給Highcharts之設定物件，chart.width給了而非有效數字者，與chart.height像數字而非有效數字者(如'0x10'、Infinity)予以移除，其餘與options相同</td>
+    </tr></tbody>
+</table>
 
 
 
@@ -121,13 +169,61 @@
         <td>Object</td>
         <td><code>{}</code></td>
         <td>No</td>
-        <td>輸入設定物件，預設{}</td>
+        <td>輸入Highcharts設定物件，需有給予才會渲染繪圖，其chart須為一般物件(chart為類別實例或寬高為繼承而來者，外框視同未給寬高)，預設{}</td>
+    </tr><tr>
+        <td><code>options.chart.width</code></td>
+        <td>Number</td>
+        <td>-</td>
+        <td>No</td>
+        <td>輸入圖寬數字，單位px，優先於組件width，亦可給數字字串，非有效數字(如'0x10'、'50%'、'500px'、NaN、Infinity)時圖與外框皆使用組件width，不收百分比，預設無</td>
+    </tr><tr>
+        <td><code>options.chart.height</code></td>
+        <td>Number</td>
+        <td>-</td>
+        <td>No</td>
+        <td>輸入圖高數字，單位px，優先於組件height，亦可給數字字串，非有效數字時外框使用組件height，其中'50%'等百分比(只適用於height)仍傳給Highcharts由其依圖寬換算圖高，預設無</td>
+    </tr><tr>
+        <td><code>width</code></td>
+        <td>Number</td>
+        <td><code>400</code></td>
+        <td>No</td>
+        <td>輸入圖寬數字，單位px，非有效數字時使用400，預設400</td>
+    </tr><tr>
+        <td><code>height</code></td>
+        <td>Number</td>
+        <td><code>400</code></td>
+        <td>No</td>
+        <td>輸入圖高數字，單位px，非有效數字時使用400，預設400</td>
     </tr></tbody>
 </table>
 
 
 
 
+
+<h3 class="subsection-title" style="margin-top: 1em" data-jsdoc-vuejs="section-computed">Computed</h3>
+<table data-jsdoc-vuejs="table-computed">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    </thead>
+    <tbody><tr>
+        <td><code>widthInp</code></td>
+        <td>Number</td>
+        <td>回傳實際使用之圖寬數字</td>
+    </tr><tr>
+        <td><code>heightInp</code></td>
+        <td>Number</td>
+        <td>回傳實際使用之圖高數字</td>
+    </tr><tr>
+        <td><code>optionsEff</code></td>
+        <td>Object</td>
+        <td>回傳實際傳給Highcharts之設定物件，chart.width給了而非有效數字者，與chart.height像數字而非有效數字者(如'0x10'、Infinity)予以移除，其餘與options相同</td>
+    </tr></tbody>
+</table>
 
 
 
@@ -237,7 +333,7 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Thu Dec 24 2026 00:08:41 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Thu Dec 24 2026 04:20:08 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

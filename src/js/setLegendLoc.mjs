@@ -1,9 +1,11 @@
 import get from 'lodash-es/get.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 /**
  * 使用繪圖設定物件針對Highcharts物件處理圖例位置
+ *
+ * 取用opt.chart內之邊界(marginLeft等)與留白(spacingLeft等)計算圖例位置，可給數字或數字字串(有效數字，isenum)，未給或非有效數字者以0計
  *
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {Object} [optPic={}] 輸入繪圖設定物件，預設{}
@@ -13,14 +15,13 @@ function setLegendLoc(opt, optPic = {}) {
 
     let legendPosition = get(optPic, 'legendPosition', 'topright')
 
-    let ml = get(opt, 'chart.marginLeft') || get(opt, 'chart.margin-left')
-    ml = cdbl(ml)
-    let mr = get(opt, 'chart.marginRight') || get(opt, 'chart.margin-right')
-    mr = cdbl(mr)
-    let mt = get(opt, 'chart.marginTop') || get(opt, 'chart.margin-top')
-    mt = cdbl(mt)
-    let mb = get(opt, 'chart.marginBottom') || get(opt, 'chart.margin-bottom')
-    mb = cdbl(mb)
+    //rdChart, chart內之邊界與留白經rdChart.num取得數字
+    let rdChart = getOptReader('w-plot-vue setLegendLoc', get(opt, 'chart'))
+
+    let ml = rdChart.num('marginLeft', 0) || rdChart.num('margin-left', 0)
+    let mr = rdChart.num('marginRight', 0) || rdChart.num('margin-right', 0)
+    let mt = rdChart.num('marginTop', 0) || rdChart.num('margin-top', 0)
+    let mb = rdChart.num('marginBottom', 0) || rdChart.num('margin-bottom', 0)
     // console.log('ml', ml)
     // console.log('mr', mr)
     // console.log('mt', mt)
@@ -36,14 +37,10 @@ function setLegendLoc(opt, optPic = {}) {
         mb = 0
     }
 
-    let sl = get(opt, 'chart.spacingLeft') || get(opt, 'chart.spacing-left')
-    sl = cdbl(sl)
-    let sr = get(opt, 'chart.spacingRight') || get(opt, 'chart.spacing-right')
-    sr = cdbl(sr)
-    let st = get(opt, 'chart.spacingTop') || get(opt, 'chart.spacing-top')
-    st = cdbl(st)
-    let sb = get(opt, 'chart.spacingBottom') || get(opt, 'chart.spacing-bottom')
-    sb = cdbl(sb)
+    let sl = rdChart.num('spacingLeft', 0) || rdChart.num('spacing-left', 0)
+    let sr = rdChart.num('spacingRight', 0) || rdChart.num('spacing-right', 0)
+    let st = rdChart.num('spacingTop', 0) || rdChart.num('spacing-top', 0)
+    let sb = rdChart.num('spacingBottom', 0) || rdChart.num('spacing-bottom', 0)
     // console.log('sl', sl)
     // console.log('sr', sr)
     // console.log('st', st)

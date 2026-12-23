@@ -3,10 +3,10 @@ import map from 'lodash-es/map.js'
 import each from 'lodash-es/each.js'
 import size from 'lodash-es/size.js'
 import merge from 'lodash-es/merge.js'
-import isNumber from 'lodash-es/isNumber.js'
 // import range from 'lodash-es/range.js'
 // import cloneDeep from 'lodash-es/cloneDeep.js'
 import haskey from 'wsemi/src/haskey.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 // import isestr from 'wsemi/src/isestr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
@@ -19,11 +19,14 @@ import setLegendLoc from './setLegendLoc.mjs'
 
 function genBarOpt(width, height, keys, rds, optPlot = {}) {
 
-    //marginLeft, marginRight, marginTop, marginBottom
-    let marginLeft = get(optPlot, 'marginLeft', null)
-    let marginRight = get(optPlot, 'marginRight', null)
-    let marginTop = get(optPlot, 'marginTop', null)
-    let marginBottom = get(optPlot, 'marginBottom', null)
+    //rdOpt, 數值鍵經rdOpt.num取得數字
+    let rdOpt = getOptReader('w-plot-vue genBarOpt', optPlot)
+
+    //marginLeft, marginRight, marginTop, marginBottom, 未給或非有效數字為null, 沿用getDefChart之邊界
+    let marginLeft = rdOpt.num('marginLeft', null)
+    let marginRight = rdOpt.num('marginRight', null)
+    let marginTop = rdOpt.num('marginTop', null)
+    let marginBottom = rdOpt.num('marginBottom', null)
 
     //direction
     let direction = get(optPlot, 'direction', 'vertical')
@@ -250,16 +253,16 @@ function genBarOpt(width, height, keys, rds, optPlot = {}) {
 
     //margin
     if (true) {
-        if (isNumber(marginLeft)) {
+        if (marginLeft !== null) {
             optHc.chart.marginLeft = marginLeft
         }
-        if (isNumber(marginRight)) {
+        if (marginRight !== null) {
             optHc.chart.marginRight = marginRight
         }
-        if (isNumber(marginTop)) {
+        if (marginTop !== null) {
             optHc.chart.marginTop = marginTop
         }
-        if (isNumber(marginBottom)) {
+        if (marginBottom !== null) {
             optHc.chart.marginBottom = marginBottom
         }
         // console.log('optHc(margin)', optHc)

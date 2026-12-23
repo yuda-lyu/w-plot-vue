@@ -62,10 +62,13 @@ import WTextSelect from 'w-component-vue/src/components/WTextSelect.vue'
 import WBar from './WBar.vue'
 import WPie from './WPie.vue'
 import WRose from './WRose.vue'
+import getPicSize from '../js/getPicSize.mjs'
 
 
 /**
- * @vue-prop {Object} [opt={}] 輸入設定物件，預設{}
+ * @vue-prop {Object} [opt={}] 輸入設定物件，併入所選圖型之設定後傳給該圖型之元件(WBar、WPie、WRose)，數值鍵之規則同該元件，預設{}
+ * @vue-prop {Number} [opt.width=400] 輸入圖寬數字，單位px，亦可給數字字串，未給或非有效數字者(如'0x10'、'50%'、NaN、Infinity)使用400，預設400
+ * @vue-prop {Number} [opt.height=400] 輸入圖高數字，單位px，規則同opt.width('50%'、'300px'亦使用400)，預設400
  */
 export default {
     components: {
@@ -286,14 +289,14 @@ export default {
 
         picWidth: function() {
             let vo = this
-            let w = get(vo, 'opt.width', 0)
+            let w = getPicSize(vo.opt, 'width')
             return w
         },
 
         picHeight: function() {
             let vo = this
-            let w = get(vo, 'opt.height', 0)
-            return w
+            let h = getPicSize(vo.opt, 'height')
+            return h
         },
 
         ks: function() {

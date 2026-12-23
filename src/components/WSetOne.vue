@@ -14,7 +14,7 @@ import WSetMulti from './WSetMulti.vue'
 
 
 /**
- * @vue-prop {Object} [opt={}] 輸入設定物件，預設{}
+ * @vue-prop {Object} [opt={}] 輸入設定物件，原樣傳給WSetMulti，規則同WSetMulti之opt，預設{}
  */
 export default {
     components: {
