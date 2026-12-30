@@ -117,20 +117,17 @@
                 style="cursor:pointer;"
                 title="open for copy link to view component"
                 onclick="window.open('//yuda-lyu.github.io/w-plot-vue/examples/app.html?cmp='+this.innerText,'_blank')"
-            >w-bar</span>
+            >w-pie</span>
         </div>
         <div class="bk">
-            <div class="item">horizontal &amp; one-set &amp; show legned</div>
+            <div class="item">one-set &amp; hide legend</div>
 
-            <w-bar
+            <w-pie
                 :opt="{
-                        ...WBar.opt1a,
-                        direction:'horizontal',
-                        marginLeft:80,
-                        legendPosition:'bottomright',
-                        showLegend:true,
+                        ...WPie.opt1a,
+                        showLegend:false,
                     }"
-            ></w-bar>
+            ></w-pie>
         </div>
     </div>
 
@@ -219,204 +216,8 @@
           }
         }
       ];
-      let rds2a = [
-        {
-          name: "Corn",
-          data: {
-            USA: 406.292,
-            China: 260.0,
-            Brazil: 107.0,
-            EU: 68.3,
-            India: 27.5,
-            Russia: 14.5
-          }
-        },
-        {
-          name: "Wheat",
-          data: {
-            USA: 51.086,
-            China: 136.0,
-            Brazil: 5.5,
-            EU: 141.0,
-            India: 107.18,
-            Russia: 77.0
-          }
-        }
-      ];
-      let rds2b = [
-        {
-          name: "Corn",
-          color: "#E91E63",
-          data: {
-            USA: 406.292,
-            China: 260.0,
-            Brazil: 107.0,
-            EU: 68.3,
-            India: 27.5,
-            Russia: 14.5
-          }
-        },
-        {
-          name: "Wheat",
-          color: "#9C27B0",
-          data: {
-            USA: 51.086,
-            China: 136.0,
-            Brazil: 5.5,
-            EU: 141.0,
-            India: 107.18,
-            Russia: 77.0
-          }
-        }
-      ];
-      let rds2c = [
-        {
-          name: "Corn",
-          color: ["rgb(243, 150, 199)", "rgb(233, 30, 99)"],
-          data: {
-            USA: 406.292,
-            China: 260.0,
-            Brazil: 107.0,
-            EU: 68.3,
-            India: 27.5,
-            Russia: 14.5
-          }
-        },
-        {
-          name: "Wheat",
-          color: ["rgb(206, 159, 236)", "rgb(156, 39, 176)"],
-          data: {
-            USA: 51.086,
-            China: 136.0,
-            Brazil: 5.5,
-            EU: 141.0,
-            India: 107.18,
-            Russia: 77.0
-          }
-        }
-      ];
-      let rds2d = [
-        {
-          name: "Corn",
-          data: {
-            USA: {
-              value: 406.292,
-              color: "#FF8A80"
-            },
-            China: {
-              value: 260.0,
-              color: "#FF80AB"
-            },
-            Brazil: {
-              value: 107.0,
-              color: "#EA80FC"
-            },
-            EU: {
-              value: 68.3,
-              color: "#B388FF"
-            },
-            India: {
-              value: 27.5,
-              color: "#8C9EFF"
-            },
-            Russia: {
-              value: 14.5,
-              color: "#82B1FF"
-            }
-          }
-        },
-        {
-          name: "Wheat",
-          data: {
-            USA: {
-              value: 51.086,
-              color: "#F44336"
-            },
-            China: {
-              value: 136.0,
-              color: "#E91E63"
-            },
-            Brazil: {
-              value: 5.5,
-              color: "#9C27B0"
-            },
-            EU: {
-              value: 141.0,
-              color: "#673AB7"
-            },
-            India: {
-              value: 107.18,
-              color: "#3F51B5"
-            },
-            Russia: {
-              value: 77.0,
-              color: "#2196F3"
-            }
-          }
-        }
-      ];
-      let rds2e = [
-        {
-          name: "Corn",
-          data: {
-            USA: {
-              value: 406.292,
-              color: ["rgb(255, 205, 210)", "rgb(229, 115, 115)"]
-            },
-            China: {
-              value: 260.0,
-              color: ["rgb(255, 185, 210)", "rgb(229, 95, 115)"]
-            },
-            Brazil: {
-              value: 107.0,
-              color: ["rgb(255, 165, 210)", "rgb(229, 75, 115)"]
-            },
-            EU: {
-              value: 68.3,
-              color: ["rgb(255, 145, 210)", "rgb(229, 55, 115)"]
-            },
-            India: {
-              value: 27.5,
-              color: ["rgb(255, 125, 210)", "rgb(229, 35, 115)"]
-            },
-            Russia: {
-              value: 14.5,
-              color: ["rgb(255, 105, 210)", "rgb(229, 15, 115)"]
-            }
-          }
-        },
-        {
-          name: "Wheat",
-          data: {
-            USA: {
-              value: 51.086,
-              color: ["rgb(210, 205, 255)", "rgb(115, 115, 229)"]
-            },
-            China: {
-              value: 136.0,
-              color: ["rgb(210, 185, 255)", "rgb(115, 95, 229)"]
-            },
-            Brazil: {
-              value: 5.5,
-              color: ["rgb(210, 165, 255)", "rgb(115, 75, 229)"]
-            },
-            EU: {
-              value: 141.0,
-              color: ["rgb(210, 145, 255)", "rgb(115, 55, 229)"]
-            },
-            India: {
-              value: 107.18,
-              color: ["rgb(210, 125, 255)", "rgb(115, 35, 229)"]
-            },
-            Russia: {
-              value: 77.0,
-              color: ["rgb(210, 105, 255)", "rgb(115, 15, 229)"]
-            }
-          }
-        }
-      ];
       return {
-        WBar: {
+        WPie: {
           opt1a: {
             width: 400,
             height: 400,
@@ -438,46 +239,6 @@
             height: 400,
             keys,
             rds: rds1c,
-            xTitle: "Countries",
-            yTitle: "Weight (MT)"
-          },
-          opt2a: {
-            width: 400,
-            height: 400,
-            keys,
-            rds: rds2a,
-            xTitle: "Countries",
-            yTitle: "Weight (MT)"
-          },
-          opt2b: {
-            width: 400,
-            height: 400,
-            keys,
-            rds: rds2b,
-            xTitle: "Countries",
-            yTitle: "Weight (MT)"
-          },
-          opt2c: {
-            width: 400,
-            height: 400,
-            keys,
-            rds: rds2c,
-            xTitle: "Countries",
-            yTitle: "Weight (MT)"
-          },
-          opt2d: {
-            width: 400,
-            height: 400,
-            keys,
-            rds: rds2d,
-            xTitle: "Countries",
-            yTitle: "Weight (MT)"
-          },
-          opt2e: {
-            width: 400,
-            height: 400,
-            keys,
-            rds: rds2e,
             xTitle: "Countries",
             yTitle: "Weight (MT)"
           }

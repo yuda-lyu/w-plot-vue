@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-WBar.html">WBar</a></li><li><a href="module-WPie.html">WPie</a></li><li><a href="module-WPlot2d.html">WPlot2d</a></li><li><a href="module-WRose.html">WRose</a></li><li><a href="module-WSetMulti.html">WSetMulti</a></li><li><a href="module-WSetOne.html">WSetOne</a></li></ul><h3>Global</h3><ul><li><a href="global.html#getDefAxis">getDefAxis</a></li><li><a href="global.html#getDefChart">getDefChart</a></li><li><a href="global.html#getDefLegend">getDefLegend</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getPicSize">getPicSize</a></li><li><a href="global.html#setLegendLoc">setLegendLoc</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-WBar.html">WBar</a></li><li><a href="module-WPie.html">WPie</a></li><li><a href="module-WPlot2d.html">WPlot2d</a></li><li><a href="module-WRose.html">WRose</a></li><li><a href="module-WSetMulti.html">WSetMulti</a></li><li><a href="module-WSetOne.html">WSetOne</a></li></ul><h3>Global</h3><ul><li><a href="global.html#fmtPercent">fmtPercent</a></li><li><a href="global.html#fmtRaw">fmtRaw</a></li><li><a href="global.html#genBarOpt">genBarOpt</a></li><li><a href="global.html#genPieOpt">genPieOpt</a></li><li><a href="global.html#genRoseOpt">genRoseOpt</a></li><li><a href="global.html#genSeries">genSeries</a></li><li><a href="global.html#getDefAxis">getDefAxis</a></li><li><a href="global.html#getDefChart">getDefChart</a></li><li><a href="global.html#getDefLegend">getDefLegend</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getFmtDig">getFmtDig</a></li><li><a href="global.html#getPicSize">getPicSize</a></li><li><a href="global.html#getPlainOpt">getPlainOpt</a></li><li><a href="global.html#setLegendLoc">setLegendLoc</a></li></ul>
     
 </nav>
 
@@ -77,7 +77,31 @@
         <td>Object</td>
         <td><code>{}</code></td>
         <td>No</td>
-        <td>輸入設定物件，原樣傳給WSetMulti，規則同WSetMulti之opt，預設{}</td>
+        <td>輸入設定物件，原樣傳給WSetMulti，規則同WSetMulti之opt，其rds只畫第一組，預設{}</td>
+    </tr><tr>
+        <td><code>textPlotType</code></td>
+        <td>String</td>
+        <td><code>'Plot type'</code></td>
+        <td>No</td>
+        <td>輸入圖型選單之標題字串，預設'Plot type'</td>
+    </tr><tr>
+        <td><code>widthSelect</code></td>
+        <td>Number</td>
+        <td><code>215</code></td>
+        <td>No</td>
+        <td>輸入圖型選單之寬度數字，單位px，預設215</td>
+    </tr><tr>
+        <td><code>keySelect</code></td>
+        <td>String</td>
+        <td><code>'bar-v-normal'</code></td>
+        <td>No</td>
+        <td>輸入圖型鍵字串，可為'bar-v-normal'、'bar-h-normal'、'bar-h-normal-dense'、'pie-normal'、'rose-normal'，規則同WSetMulti之keySelect，預設'bar-v-normal'</td>
+    </tr><tr>
+        <td><code>kpSelectText</code></td>
+        <td>Object</td>
+        <td><code>{}</code></td>
+        <td>No</td>
+        <td>輸入圖型鍵與選單文字之對照物件，規則同WSetMulti之kpSelectText，預設{}</td>
     </tr></tbody>
 </table>
 
@@ -87,6 +111,22 @@
 
 
 
+
+<h3 class="subsection-title" style="margin-top: 1em" data-jsdoc-vuejs="section-event">Events</h3>
+<table data-jsdoc-vuejs="table-event">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Payload Type</th>
+        <th>Description</th>
+    </tr>
+    </thead>
+    <tbody><tr>
+        <td><code>update:keySelect</code></td>
+        <td>String</td>
+        <td>使用者選擇圖型時觸發，傳出圖型鍵字串</td>
+    </tr></tbody>
+</table>
 
 
 <div class="container-overview"><div><p> 
@@ -121,7 +161,31 @@
         <td>Object</td>
         <td><code>{}</code></td>
         <td>No</td>
-        <td>輸入設定物件，原樣傳給WSetMulti，規則同WSetMulti之opt，預設{}</td>
+        <td>輸入設定物件，原樣傳給WSetMulti，規則同WSetMulti之opt，其rds只畫第一組，預設{}</td>
+    </tr><tr>
+        <td><code>textPlotType</code></td>
+        <td>String</td>
+        <td><code>'Plot type'</code></td>
+        <td>No</td>
+        <td>輸入圖型選單之標題字串，預設'Plot type'</td>
+    </tr><tr>
+        <td><code>widthSelect</code></td>
+        <td>Number</td>
+        <td><code>215</code></td>
+        <td>No</td>
+        <td>輸入圖型選單之寬度數字，單位px，預設215</td>
+    </tr><tr>
+        <td><code>keySelect</code></td>
+        <td>String</td>
+        <td><code>'bar-v-normal'</code></td>
+        <td>No</td>
+        <td>輸入圖型鍵字串，可為'bar-v-normal'、'bar-h-normal'、'bar-h-normal-dense'、'pie-normal'、'rose-normal'，規則同WSetMulti之keySelect，預設'bar-v-normal'</td>
+    </tr><tr>
+        <td><code>kpSelectText</code></td>
+        <td>Object</td>
+        <td><code>{}</code></td>
+        <td>No</td>
+        <td>輸入圖型鍵與選單文字之對照物件，規則同WSetMulti之kpSelectText，預設{}</td>
     </tr></tbody>
 </table>
 
@@ -131,6 +195,22 @@
 
 
 
+
+<h3 class="subsection-title" style="margin-top: 1em" data-jsdoc-vuejs="section-event">Events</h3>
+<table data-jsdoc-vuejs="table-event">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Payload Type</th>
+        <th>Description</th>
+    </tr>
+    </thead>
+    <tbody><tr>
+        <td><code>update:keySelect</code></td>
+        <td>String</td>
+        <td>使用者選擇圖型時觸發，傳出圖型鍵字串</td>
+    </tr></tbody>
+</table>
 
 
 <div class="container-overview"><div><p> 
@@ -237,7 +317,7 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 13:38:43 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Wed Dec 30 2026 08:05:45 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
