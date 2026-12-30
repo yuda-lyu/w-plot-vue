@@ -1,14 +1,9 @@
-import get from 'lodash-es/get.js'
-import map from 'lodash-es/map.js'
-import each from 'lodash-es/each.js'
-import size from 'lodash-es/size.js'
 // import merge from 'lodash-es/merge.js'
 // import cloneDeep from 'lodash-es/cloneDeep.js'
-import haskey from 'wsemi/src/haskey.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-// import isestr from 'wsemi/src/isestr.mjs'
-import iseobj from 'wsemi/src/iseobj.mjs'
-import isearr from 'wsemi/src/isearr.mjs'
+import isbol from 'wsemi/src/isbol.mjs'
+import getPlainOpt from './getPlainOpt.mjs'
+import genSeries from './genSeries.mjs'
 import getDefOpt from './getDefOpt.mjs'
 import getDefChart from './getDefChart.mjs'
 // import getDefAxis from './getDefAxis.mjs'
@@ -16,9 +11,28 @@ import getDefLegend from './getDefLegend.mjs'
 import setLegendLoc from './setLegendLoc.mjs'
 
 
+/**
+ * 產生圓餅圖之Highcharts設定物件
+ *
+ * @param {Number} width 輸入圖寬數字，單位px
+ * @param {Number} height 輸入圖高數字，單位px
+ * @param {Array} keys 輸入類別名陣列
+ * @param {Array} rds 輸入各組數據陣列，詳見genSeries
+ * @param {Object} [optPlot={}] 輸入繪圖設定物件，須為一般物件，非一般物件者整個視同未給，各鍵給了而無效者取預設，預設{}
+ * @param {Object} [optPlot.pieKpColor=undefined] 輸入顏色對照物件，鍵為類別名，或為組序加點號加類別名(如'0.USA')，或為組序而值為以類別名為鍵之物件，組序自0起，預設undefined
+ * @param {Number} [optPlot.pieThicknessRatio=0.6] 輸入環厚占半徑之比例數字，須為0至1，1為無內孔，預設0.6
+ * @param {Number} [optPlot.pieBorderWidth=1] 輸入扇形邊框寬數字，單位px，須不小於0，預設1
+ * @param {Number} [optPlot.pieBorderRadius=4] 輸入扇形圓角數字，單位px，須不小於0，預設4
+ * @param {Boolean} [optPlot.pieShowLabels=true] 輸入是否顯示標籤布林值，預設true
+ * @param {Boolean} [optPlot.showLegend=true] 輸入是否顯示圖例布林值，預設true
+ * @returns {Object} 回傳Highcharts設定物件
+ */
 function genPieOpt(width, height, keys, rds, optPlot = {}) {
 
-    //rdOpt, 數值鍵經rdOpt.num取得數字
+    //optPlot, 非一般物件者整個視同未給
+    optPlot = getPlainOpt(optPlot)
+
+    //rdOpt, 各鍵給了而無效者取預設, 數值鍵經rdOpt.num取得數字
     let rdOpt = getOptReader('w-plot-vue genPieOpt', optPlot)
 
     //marginLeft, marginRight, marginTop, marginBottom, 未給或非有效數字為null, 沿用getDefChart之邊界
@@ -28,111 +42,22 @@ function genPieOpt(width, height, keys, rds, optPlot = {}) {
     let marginBottom = rdOpt.num('marginBottom', null)
 
     //pieThicknessRatio
-    let pieThicknessRatio = get(optPlot, 'pieThicknessRatio', 0.6)
-    pieThicknessRatio = Math.min(pieThicknessRatio, 1)
-    pieThicknessRatio = Math.max(pieThicknessRatio, 0)
+    let pieThicknessRatio = rdOpt.num('pieThicknessRatio', 0.6, { min: 0, max: 1 })
 
     //pieBorderRadius
-    let pieBorderRadius = get(optPlot, 'pieBorderRadius', 4)
-
-    //pieKpColor
-    let pieKpColor = get(optPlot, 'pieKpColor', undefined)
+    let pieBorderRadius = rdOpt.num('pieBorderRadius', 4, { min: 0 })
 
     //pieBorderWidth
-    let pieBorderWidth = get(optPlot, 'pieBorderWidth', 1)
+    let pieBorderWidth = rdOpt.num('pieBorderWidth', 1, { min: 0 })
 
     //pieShowLabels
-    let pieShowLabels = get(optPlot, 'pieShowLabels', true)
+    let pieShowLabels = rdOpt('pieShowLabels', true, isbol, 'a boolean')
 
     //showLegend
-    let showLegend = get(optPlot, 'showLegend', true)
-
-    //gvc
-    let gvc = (color) => {
-        if (isearr(color)) {
-            let n = size(color)
-            if (n === 1) {
-                color = color[0]
-            }
-            else {
-                let stops = map(color, (c, kc) => {
-                    return [kc / (n - 1), c]
-                })
-                color = {
-                    linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-                    stops,
-                }
-            }
-        }
-        return color
-    }
+    let showLegend = rdOpt('showLegend', true, isbol, 'a boolean')
 
     //ds
-    let ds = []
-    each(rds, (rd, krd) => {
-
-        //name
-        let name = get(rd, 'name', '')
-        // console.log('name', name)
-
-        //_color1
-        let _color1 = null
-
-        //_color2
-        let _color2 = get(rd, 'color', undefined)
-
-        //_data
-        let _data = get(rd, 'data', {})
-
-        //data
-        let colorFirst = null
-        let data = []
-        each(keys, (k) => {
-
-            //vo
-            let vo = get(_data, k, null)
-
-            //v
-            let v = vo
-            if (iseobj(v)) {
-                if (!haskey(v, 'value')) {
-                    throw new Error('pie data is an object but no value')
-                }
-                v = get(v, 'value', null)
-            }
-            // console.log(k, v)
-
-            //_color3, _color4, _color5
-            let _color3 = get(pieKpColor, k, undefined)
-            let _color4 = get(pieKpColor, `${krd}.${k}`, undefined)
-            let _color5 = get(vo, 'color', undefined)
-
-            //color
-            let color = gvc(_color1 || _color2 || _color3 || _color4 || _color5) //指定各pie顏色
-
-            if (colorFirst === null) {
-                colorFirst = color
-            }
-
-            //push
-            data.push({
-                name: k,
-                y: v,
-                color,
-            })
-
-        })
-        // console.log('colorFirst', colorFirst)
-        // console.log('data', data)
-
-        //push
-        ds.push({
-            name,
-            data,
-            color: colorFirst,
-        })
-
-    })
+    let ds = genSeries(keys, rds, { kpColor: optPlot.pieKpColor })
     // console.log('ds', ds)
 
     //dopt

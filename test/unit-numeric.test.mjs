@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import each from 'lodash-es/each.js'
-import Vue from 'vue'
-import loadVue from './tools/loadVue.mjs'
+import loadVue, { Vue } from './tools/loadVue.mjs'
 import getDefChart from '../src/js/getDefChart.mjs'
 import setLegendLoc from '../src/js/setLegendLoc.mjs'
 import getPicSize from '../src/js/getPicSize.mjs'
@@ -19,6 +18,7 @@ let VALID = [
     ['number 0', 0, 0],
     ['negative', -5, -5],
     ['decimal', 2.5, 2.5],
+    ['below one', 0.5, 0.5],
     ['string', '70', 70],
     ['string 0', '0', 0],
     ['string negative', '-5', -5],
@@ -26,6 +26,11 @@ let VALID = [
     ['string with spaces', ' 70 ', 70],
     ['string exponent', '7e1', 70],
 ]
+
+
+//POSITIVE, NOT_POSITIVE, 有效數字中大於 0 者與其餘者(圖寬高只收前者)
+let POSITIVE = VALID.filter((v) => v[2] > 0)
+let NOT_POSITIVE = VALID.filter((v) => v[2] <= 0)
 
 
 //INVALID, 給了而非有效數字: [說明, 輸入]
@@ -312,12 +317,12 @@ describe('unit-numeric:數值鍵收有效數字(R01)', function() {
             }
         })
 
-        it('NB9 getPicSize: 有效數字轉為數字(0 仍為 0), 未給與非有效數字為 400', function() {
+        it('NB9 getPicSize: 大於 0 之有效數字轉為數字, 未給、0、負數與非有效數字為 400', function() {
             each(['width', 'height'], (key) => {
-                each(VALID, ([name, v, n]) => {
+                each(POSITIVE, ([name, v, n]) => {
                     assert.equal(getPicSize({ [key]: v }, key), n, `${key} ${name}`)
                 })
-                each([...INVALID, ...ABSENT], ([name, v]) => {
+                each([...INVALID, ...NOT_POSITIVE, ...ABSENT], ([name, v]) => {
                     assert.equal(getPicSize({ [key]: v }, key), 400, `${key} ${name}`)
                 })
                 each([{}, undefined, null], (opt) => {
@@ -336,19 +341,17 @@ describe('unit-numeric:數值鍵收有效數字(R01)', function() {
                     assert.deepEqual([chart.width, chart.height], [w, h], msg)
                     assert.deepEqual(getWraps(vn), Array(2).fill(`width:${w}px; max-width:${w}px;`), msg)
                 }
-                each(VALID, ([name, v, n]) => {
+                each(POSITIVE, ([name, v, n]) => {
                     chk({ width: v }, n, 300, `${nameCmp} width ${name}`)
                     chk({ height: v }, 500, n, `${nameCmp} height ${name}`)
                 })
-                each([...INVALID, ...ABSENT], ([name, v]) => {
+                each([...INVALID, ...NOT_POSITIVE, ...ABSENT], ([name, v]) => {
                     chk({ width: v }, 400, 300, `${nameCmp} width ${name}`)
                     chk({ height: v }, 500, 400, `${nameCmp} height ${name}`)
                 })
                 //未給寬高之鍵; 未給 opt
                 chkProps({ opt: { keys: KEYS, rds: RDS } }, 400, 400, `${nameCmp} no width and height`)
                 chkProps({}, 400, 400, `${nameCmp} no opt`)
-                //明確給 0 者維持 0
-                chk({ width: 0, height: 0 }, 0, 0, `${nameCmp} zero`)
             })
         })
 
@@ -365,7 +368,7 @@ describe('unit-numeric:數值鍵收有效數字(R01)', function() {
                     assert.deepEqual([vmBar.picWidth, vmBar.picHeight], [n, n], `${msg} ${mode} to WBar`)
                 })
             }
-            each([...VALID, ...[...INVALID, ...ABSENT].map(([name, v]) => [name, v, 400])], ([name, v, n]) => {
+            each([...POSITIVE, ...[...INVALID, ...NOT_POSITIVE, ...ABSENT].map(([name, v]) => [name, v, 400])], ([name, v, n]) => {
                 chk(genOpt({ width: v, height: v }), n, name)
             })
             chk({ keys: KEYS, rds: RDS }, 400, 'no width and height')
@@ -389,15 +392,19 @@ describe('unit-numeric:數值鍵收有效數字(R01)', function() {
         it('NB13 WPlot2d 之寬高依序取 options.chart、組件屬性、400', function() {
             each([['width', 'widthInp'], ['height', 'heightInp']], ([key, keyInp]) => {
                 let get = (propsData) => mk('WPlot2d', propsData).vm[keyInp]
-                each(VALID, ([name, v, n]) => {
+                each(POSITIVE, ([name, v, n]) => {
                     assert.equal(get({ options: { chart: { [key]: v } }, [key]: 350 }), n, `chart.${key} ${name}`)
                 })
-                each([...INVALID, ...ABSENT], ([name, v]) => {
+                each([...INVALID, ...NOT_POSITIVE, ...ABSENT], ([name, v]) => {
                     assert.equal(get({ options: { chart: { [key]: v } }, [key]: 350 }), 350, `chart.${key} ${name}, prop`)
                     assert.equal(get({ options: { chart: { [key]: v } } }), 400, `chart.${key} ${name}, default`)
                 })
-                //組件屬性本身非有限數
-                each([NaN, Infinity, -Infinity], (v) => {
+                //組件屬性本身大於 0, 含小於 1 者
+                each([320, 1, 0.5], (v) => {
+                    assert.equal(get({ options: { chart: {} }, [key]: v }), v, `prop ${key} ${v}`)
+                })
+                //組件屬性本身非有限數、0 或負數
+                each([NaN, Infinity, -Infinity, 0, -5], (v) => {
                     assert.equal(get({ options: { chart: {} }, [key]: v }), 400, `prop ${key} ${v}`)
                     assert.equal(get({ options: { chart: { [key]: '320' } }, [key]: v }), 320, `prop ${key} ${v}, chart`)
                 })
@@ -416,44 +423,44 @@ describe('unit-numeric:數值鍵收有效數字(R01)', function() {
             return { vm, r: vs[0].data.attrs.options }
         }
 
-        it('NB14 WPlot2d 之 chart.width 給了而非有效數字者自傳給 Highcharts 之設定移除, 圖寬與外框寬恆相同', function() {
+        it('NB14 WPlot2d 之 chart 寬高皆可用者原樣傳給 Highcharts; 未給或無效者補上外框之寬高, 不改動使用端給予之物件', function() {
             let formatter = () => 'x'
-            each([...INVALID, ['null', null]], ([name, v]) => {
-                let options = { chart: { type: 'bar', width: v, height: 300 }, yAxis: { labels: { formatter } } }
-                let { vm, r } = getHc(options, { width: 350 })
-                assert.deepEqual(r, { chart: { type: 'bar', height: 300 }, yAxis: { labels: { formatter } } }, `width ${name}`)
-                assert.equal(r.yAxis.labels.formatter, formatter)
-                assert.ok(Object.is(options.chart.width, v), `不得改動使用端給予之物件 ${name}`)
-                assert.equal(vm.widthInp, 350, `width ${name}`)
+            each([['width', 350], ['height', 250]], ([key, n]) => {
+                let other = key === 'width' ? { height: 300 } : { width: 500 }
+                each([...INVALID, ...NOT_POSITIVE, ...ABSENT], ([name, v]) => {
+                    if (key === 'height' && name === 'percent') {
+                        return true //跳出換下一個, 見 NB15
+                    }
+                    let options = { chart: { type: 'bar', ...other, [key]: v }, yAxis: { labels: { formatter } } }
+                    let { vm, r } = getHc(options, { width: 350, height: 250 })
+                    assert.deepEqual(r, { chart: { type: 'bar', ...other, [key]: n }, yAxis: { labels: { formatter } } }, `${key} ${name}`)
+                    assert.ok(Object.is(options.chart[key], v), `不得改動使用端給予之物件 ${key} ${name}`)
+                    assert.equal(vm[`${key}Inp`], n, `${key} ${name}`)
+                })
+                each(POSITIVE, ([name, v, n]) => {
+                    let options = { chart: { ...other, [key]: v } }
+                    let { vm, r } = getHc(options, { width: 350, height: 250 })
+                    assert.ok(r === options, `應為同一物件 ${key} ${name}`)
+                    assert.equal(vm[`${key}Inp`], n, `${key} ${name}`)
+                })
             })
-            //有效數字與未給: 同一物件原樣傳遞
-            each(VALID, ([name, v, n]) => {
-                let options = { chart: { width: v } }
-                let { vm, r } = getHc(options, { width: 350 })
-                assert.equal(r, options, `width ${name}`)
-                assert.equal(vm.widthInp, n, `width ${name}`)
+            //未給 chart, 或 chart 非一般物件
+            each([{}, { chart: {} }, { chart: null }, { chart: [] }, { chart: 'abc' }], (options, i) => {
+                assert.deepEqual(getHc({ ...options, series: [{ data: [1] }] }, { width: 350, height: 250 }).r, { chart: { width: 350, height: 250 }, series: [{ data: [1] }] }, `${i}`)
             })
-            each([{}, { chart: {} }, { chart: { width: undefined } }, { chart: null }], (options) => {
-                assert.equal(getHc(options).r, options)
-            })
+            assert.deepEqual(getHc({ chart: { type: 'pie' } }).r, { chart: { type: 'pie', width: 400, height: 400 } })
         })
 
-        it('NB15 WPlot2d 之 chart.height 只移除像數字而非有效數字者, 百分比等其餘寫法原樣傳給 Highcharts', function() {
-            let likeNum = ['hex string', 'binary string', 'octal string', 'overflow string', 'Infinity string', 'Infinity', '-Infinity']
-            each([...VALID, ...INVALID, ...ABSENT], ([name, v]) => {
+        it('NB15 WPlot2d 之 chart.height 為大於 0 之百分比者原樣傳給 Highcharts; 百分比不適用於 width', function() {
+            each(['50%', '62.5%', '100%', '5e1%'], (v) => {
                 let options = { chart: { width: 500, height: v } }
-                let { r } = getHc(options)
-                if (likeNum.includes(name)) {
-                    assert.deepEqual(r, { chart: { width: 500 } }, `height ${name}`)
-                    assert.ok('height' in options.chart, '不得改動使用端給予之物件')
-                }
-                else {
-                    assert.equal(r, options, `height ${name}`)
-                }
+                assert.ok(getHc(options).r === options, `應為同一物件 ${v}`)
+                assert.deepEqual(getHc({ chart: { height: v } }, { width: 350, height: 250 }).r, { chart: { width: 350, height: v } }, v)
             })
-            //百分比只適用於 height
-            assert.deepEqual(getHc({ chart: { width: '50%', height: '50%' } }).r, { chart: { height: '50%' } })
-            assert.deepEqual(getHc({ chart: { width: '0x10', height: '0x10', type: 'bar' } }).r, { chart: { type: 'bar' } })
+            each(['0%', '-50%', '%', 'abc%', '50%%', '50% ', '0x10%', 'Infinity%'], (v) => {
+                assert.deepEqual(getHc({ chart: { width: 500, height: v } }, { height: 250 }).r, { chart: { width: 500, height: 250 } }, v)
+            })
+            assert.deepEqual(getHc({ chart: { width: '50%', height: '50%' } }, { width: 350 }).r, { chart: { width: 350, height: '50%' } })
         })
 
         it('NB16 opt 與 options.chart 須為一般物件, 類別實例與繼承之數值鍵視同未給', function() {
@@ -475,9 +482,12 @@ describe('unit-numeric:數值鍵收有效數字(R01)', function() {
             })
             let size = { width: 500, height: 200 }
             each([[new Opt(size), 400, 400], [Object.create(size), 400, 400], [{ ...size }, 500, 200], [Object.assign(Object.create(null), size), 500, 200]], ([chart, w, h], i) => {
-                let { vm } = mk('WPlot2d', { options: { chart } })
+                let { vm, r } = getHc({ chart })
                 assert.deepEqual([vm.widthInp, vm.heightInp], [w, h], `chart ${i}`)
+                assert.deepEqual([r.chart.width, r.chart.height], [w, h], `chart ${i}`)
             })
+            //chart 非一般物件者整個視同未給, 其餘鍵亦不傳給 Highcharts
+            assert.deepEqual(getHc({ chart: new Opt({ type: 'pie', ...size }) }).r, { chart: { width: 400, height: 400 } })
         })
 
     })

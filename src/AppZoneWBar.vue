@@ -235,7 +235,7 @@
                 <demolink
                     :pkgname="'w-plot-vue'"
                     :kbname="'w-bar'"
-                    :casename="'one-set & show legned'"
+                    :casename="'one-set & show legend'"
                 ></demolink>
 
                 <w-bar
@@ -486,7 +486,7 @@
                 <demolink
                     :pkgname="'w-plot-vue'"
                     :kbname="'w-bar'"
-                    :casename="'multi-set && hide legned'"
+                    :casename="'multi-set && hide legend'"
                 ></demolink>
 
                 <w-bar
@@ -840,7 +840,7 @@
                 <demolink
                     :pkgname="'w-plot-vue'"
                     :kbname="'w-bar'"
-                    :casename="'horizontal & one-set & show legned'"
+                    :casename="'horizontal & one-set & show legend'"
                 ></demolink>
 
                 <w-bar
@@ -1150,7 +1150,7 @@
                 <demolink
                     :pkgname="'w-plot-vue'"
                     :kbname="'w-bar'"
-                    :casename="'horizontal & multi-set && hide legned'"
+                    :casename="'horizontal & multi-set && hide legend'"
                 ></demolink>
 
                 <w-bar

@@ -49,11 +49,15 @@ import iseobj from 'wsemi/src/iseobj.mjs'
 import WPlot2d from './WPlot2d.vue'
 import genBarOpt from '../js/genBarOpt.mjs'
 import getPicSize from '../js/getPicSize.mjs'
+import getPlainOpt from '../js/getPlainOpt.mjs'
 
 
 /**
- * @vue-prop {Object} [opt={}] 輸入設定物件，須為一般物件，其內邊界與留白之數值鍵(marginLeft、marginLeftShift、space、spacingLeft等)可給數字或數字字串，非有效數字者視同未給，opt為類別實例或該鍵為繼承而來者亦視同未給，預設{}
- * @vue-prop {Number} [opt.width=400] 輸入圖寬數字，單位px，亦可給數字字串，未給或非有效數字者(如'0x10'、'50%'、NaN、Infinity)使用400，預設400
+ * @vue-prop {Object} [opt={}] 輸入設定物件，須為一般物件，其內邊界與留白之數值鍵(marginLeft、marginLeftShift、space、spacingLeft等)可給數字或數字字串，各鍵給了而無效者取預設，opt為類別實例等非一般物件者整個視同未給，預設{}
+ * @vue-prop {Array} [opt.keys=[]] 輸入類別名陣列，預設[]
+ * @vue-prop {Array} [opt.rds=[]] 輸入各組數據陣列，各元素為{name,color,data}，data之各鍵為類別名(整個當一個鍵，不解析點號與括號)，值為數字或資料點物件{value,color}，資料點物件缺value者視同該類別無資料，預設[]
+ * @vue-prop {Number} [opt.marginLeft] 輸入左邊界數字，單位px，opt.direction為'horizontal'且opt.barUseInnerLabelsForHorizontal為true時不採用(類別名顯示於圖內，左邊界固定為40)，預設無
+ * @vue-prop {Number} [opt.width=400] 輸入圖寬數字，單位px，須大於0，亦可給數字字串，未給或無效者(如0、負數、'0x10'、'50%'、NaN、Infinity)使用400，預設400
  * @vue-prop {Number} [opt.height=400] 輸入圖高數字，單位px，規則同opt.width('50%'、'300px'亦使用400)，預設400
  */
 export default {
@@ -63,7 +67,7 @@ export default {
     props: {
         opt: {
             type: Object,
-            default: () => {},
+            default: () => ({}),
         },
     },
     data: function() {
@@ -72,21 +76,27 @@ export default {
     },
     computed: {
 
+        //optPlain, 非一般物件之opt整個視同未給, 其後只使用此結果
+        optPlain: function() {
+            let vo = this
+            return getPlainOpt(vo.opt)
+        },
+
         picWidth: function() {
             let vo = this
-            let w = getPicSize(vo.opt, 'width')
+            let w = getPicSize(vo.optPlain, 'width')
             return w
         },
 
         picHeight: function() {
             let vo = this
-            let h = getPicSize(vo.opt, 'height')
+            let h = getPicSize(vo.optPlain, 'height')
             return h
         },
 
         ks: function() {
             let vo = this
-            let ks = get(vo, 'opt.keys', [])
+            let ks = get(vo, 'optPlain.keys', [])
             return ks
         },
 
@@ -107,8 +117,8 @@ export default {
 
             let r = null
             try {
-                let rds = get(vo, 'opt.rds', [])
-                r = genBarOpt(vo.picWidth, vo.picHeight, vo.ks, rds, vo.opt)
+                let rds = get(vo, 'optPlain.rds', [])
+                r = genBarOpt(vo.picWidth, vo.picHeight, vo.ks, rds, vo.optPlain)
             }
             catch (err) {
                 console.log(err)
@@ -119,9 +129,7 @@ export default {
 
         useInnerLabels: function() {
             let vo = this
-            let b1 = get(vo, 'opt.direction', '') === 'horizontal'
-            let b2 = get(vo, 'opt.barUseInnerLabelsForHorizontal', false)
-            let b = b1 && b2
+            let b = get(vo, 'optBar.xAxis.labels.enabled') === false //genBarOpt只於橫向且使用內嵌標籤時關閉類別軸標籤, 由其結果判定以使兩處一致
             return b
         },
 

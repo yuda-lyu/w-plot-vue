@@ -1,5 +1,5 @@
-import get from 'lodash-es/get.js'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
+import isstr from 'wsemi/src/isstr.mjs'
 
 
 /**
@@ -7,7 +7,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  *
  * 數值鍵可給數字或數字字串(有效數字，isenum)並一律轉為數字後使用，未給或非有效數字者取預設；四邊界為space加上該邊之marginXxxShift
  *
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，須為一般物件，非一般物件者整個視同未給，預設{}
  * @param {Number} [opt.marginLeftShift=60] 輸入左邊界偏移量數字，單位px，預設60
  * @param {Number} [opt.marginRightShift=0] 輸入右邊界偏移量數字，單位px，預設0
  * @param {Number} [opt.marginTopShift=10] 輸入上邊界偏移量數字，單位px，預設10
@@ -39,7 +39,7 @@ function getDefChart(opt = {}) {
     let spacingBottom = rdOpt.num('spacingBottom', 0)
 
     //plotBorderColor
-    let plotBorderColor = get(opt, 'plotBorderColor', '#666')
+    let plotBorderColor = rdOpt('plotBorderColor', '#666', isstr, 'a string')
 
     //plotBorderWidth
     let plotBorderWidth = rdOpt.num('plotBorderWidth', 1)

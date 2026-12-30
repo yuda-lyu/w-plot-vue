@@ -1,14 +1,10 @@
-import get from 'lodash-es/get.js'
-import map from 'lodash-es/map.js'
-import each from 'lodash-es/each.js'
-import size from 'lodash-es/size.js'
 import merge from 'lodash-es/merge.js'
 // import cloneDeep from 'lodash-es/cloneDeep.js'
-import haskey from 'wsemi/src/haskey.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-// import isestr from 'wsemi/src/isestr.mjs'
-import iseobj from 'wsemi/src/iseobj.mjs'
-import isearr from 'wsemi/src/isearr.mjs'
+import isbol from 'wsemi/src/isbol.mjs'
+import isstr from 'wsemi/src/isstr.mjs'
+import getPlainOpt from './getPlainOpt.mjs'
+import genSeries from './genSeries.mjs'
 import getDefOpt from './getDefOpt.mjs'
 import getDefChart from './getDefChart.mjs'
 import getDefAxis from './getDefAxis.mjs'
@@ -16,9 +12,33 @@ import getDefLegend from './getDefLegend.mjs'
 import setLegendLoc from './setLegendLoc.mjs'
 
 
-function genPieOpt(width, height, keys, rds, optPlot = {}) {
+/**
+ * 產生玫瑰圖之Highcharts設定物件
+ *
+ * @param {Number} width 輸入圖寬數字，單位px
+ * @param {Number} height 輸入圖高數字，單位px
+ * @param {Array} keys 輸入類別名陣列
+ * @param {Array} rds 輸入各組數據陣列，詳見genSeries
+ * @param {Object} [optPlot={}] 輸入繪圖設定物件，須為一般物件，非一般物件者整個視同未給，各鍵給了而無效者取預設，預設{}
+ * @param {String} [optPlot.yTitle=''] 輸入數值軸標題字串，預設''
+ * @param {String} [optPlot.yTitleFontSize='10pt'] 輸入數值軸標題字級字串，預設'10pt'
+ * @param {String} [optPlot.yTitleColor='#444'] 輸入數值軸標題顏色字串，預設'#444'
+ * @param {String} [optPlot.xLabelFontSize='10pt'] 輸入類別軸標籤字級字串，預設'10pt'
+ * @param {String} [optPlot.yLabelFontSize='8pt'] 輸入數值軸標籤字級字串，預設'8pt'
+ * @param {String} [optPlot.yLabelColor='#888'] 輸入數值軸標籤顏色字串，預設'#888'
+ * @param {Object} [optPlot.roseKpColor=undefined] 輸入顏色對照物件，鍵為類別名，或為組序加點號加類別名(如'0.USA')，或為組序而值為以類別名為鍵之物件，組序自0起，預設undefined
+ * @param {Number} [optPlot.roseWidthRatio=0.25] 輸入各花瓣兩側留白比例數字，須為0至1，預設0.25
+ * @param {Number} [optPlot.roseBorderWidth=1] 輸入花瓣邊框寬數字，單位px，須不小於0，預設1
+ * @param {Boolean} [optPlot.roseShowLabels=false] 輸入是否顯示數值標籤布林值，預設false
+ * @param {Boolean} [optPlot.showLegend=false] 輸入是否顯示圖例布林值，預設false
+ * @returns {Object} 回傳Highcharts設定物件
+ */
+function genRoseOpt(width, height, keys, rds, optPlot = {}) {
 
-    //rdOpt, 數值鍵經rdOpt.num取得數字
+    //optPlot, 非一般物件者整個視同未給
+    optPlot = getPlainOpt(optPlot)
+
+    //rdOpt, 各鍵給了而無效者取預設, 數值鍵經rdOpt.num取得數字
     let rdOpt = getOptReader('w-plot-vue genRoseOpt', optPlot)
 
     //marginLeft, marginRight, marginTop, marginBottom, 未給或非有效數字為null, 沿用getDefChart之邊界
@@ -28,128 +48,41 @@ function genPieOpt(width, height, keys, rds, optPlot = {}) {
     let marginBottom = rdOpt.num('marginBottom', null)
 
     //xLabelFontSize
-    let xLabelFontSize = get(optPlot, 'xLabelFontSize', '10pt')
+    let xLabelFontSize = rdOpt('xLabelFontSize', '10pt', isstr, 'a string')
 
     //yTitle
-    let yTitle = get(optPlot, 'yTitle', '')
+    let yTitle = rdOpt('yTitle', '', isstr, 'a string')
 
     //yTitleFontSize
-    let yTitleFontSize = get(optPlot, 'yTitleFontSize', '10pt')
+    let yTitleFontSize = rdOpt('yTitleFontSize', '10pt', isstr, 'a string')
 
     //yTitleColor
-    let yTitleColor = get(optPlot, 'yTitleColor', '#444')
+    let yTitleColor = rdOpt('yTitleColor', '#444', isstr, 'a string')
 
     //yLabelFontSize
-    let yLabelFontSize = get(optPlot, 'yLabelFontSize', '8pt')
+    let yLabelFontSize = rdOpt('yLabelFontSize', '8pt', isstr, 'a string')
 
     //yLabelColor
-    let yLabelColor = get(optPlot, 'yLabelColor', '#888')
-
-    //roseKpColor
-    let roseKpColor = get(optPlot, 'roseKpColor', undefined)
+    let yLabelColor = rdOpt('yLabelColor', '#888', isstr, 'a string')
 
     //roseWidthRatio
-    let roseWidthRatio = get(optPlot, 'roseWidthRatio', 0.25)
+    let roseWidthRatio = rdOpt.num('roseWidthRatio', 0.25, { min: 0, max: 1 })
 
     //roseBorderWidth
-    let roseBorderWidth = get(optPlot, 'roseBorderWidth', 1)
+    let roseBorderWidth = rdOpt.num('roseBorderWidth', 1, { min: 0 })
 
     //roseShowLabels
-    let roseShowLabels = get(optPlot, 'roseShowLabels', false)
+    let roseShowLabels = rdOpt('roseShowLabels', false, isbol, 'a boolean')
 
     //showLegend
-    let showLegend = get(optPlot, 'showLegend', false)
+    let showLegend = rdOpt('showLegend', false, isbol, 'a boolean')
 
     //categories
     let categories = keys
     // console.log('categories', categories)
 
-    //gvc
-    let gvc = (color) => {
-        if (isearr(color)) {
-            let n = size(color)
-            if (n === 1) {
-                color = color[0]
-            }
-            else {
-                let stops = map(color, (c, kc) => {
-                    return [kc / (n - 1), c]
-                })
-                color = {
-                    linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-                    stops,
-                }
-            }
-        }
-        return color
-    }
-
     //ds
-    let ds = []
-    each(rds, (rd, krd) => {
-
-        //name
-        let name = get(rd, 'name', '')
-        // console.log('name', name)
-
-        //_color1
-        let _color1 = null
-
-        //_color2
-        let _color2 = get(rd, 'color', undefined)
-
-        //_data
-        let _data = get(rd, 'data', {})
-
-        //data
-        let colorFirst = null
-        let data = []
-        each(keys, (k) => {
-
-            //vo
-            let vo = get(_data, k, null)
-
-            //v
-            let v = vo
-            if (iseobj(v)) {
-                if (!haskey(v, 'value')) {
-                    throw new Error('rose data is an object but no value')
-                }
-                v = get(v, 'value', null)
-            }
-            // console.log(k, v)
-
-            //_color3, _color4, _color5
-            let _color3 = get(roseKpColor, k, undefined)
-            let _color4 = get(roseKpColor, `${krd}.${k}`, undefined)
-            let _color5 = get(vo, 'color', undefined)
-
-            //color
-            let color = gvc(_color1 || _color2 || _color3 || _color4 || _color5) //指定各rose顏色
-
-            if (colorFirst === null) {
-                colorFirst = color
-            }
-
-            //push
-            data.push({
-                name: k,
-                y: v,
-                color,
-            })
-
-        })
-        // console.log('colorFirst', colorFirst)
-        // console.log('data', data)
-
-        //push
-        ds.push({
-            name,
-            data,
-            color: colorFirst,
-        })
-
-    })
+    let ds = genSeries(keys, rds, { kpColor: optPlot.roseKpColor })
     // console.log('ds', ds)
 
     //dopt
@@ -167,10 +100,12 @@ function genPieOpt(width, height, keys, rds, optPlot = {}) {
     })
     // console.log('dct', dct)
 
-    //dax
+    //dax, 類別軸不採用vDig與softMax: 標籤為類別名須原樣顯示, 範圍為類別之個數
     let _dax1 = getDefAxis({
         ...optPlot,
         labelFontSize: xLabelFontSize,
+        vDig: undefined,
+        softMax: undefined,
     })
     let _dax2 = {
         categories,
@@ -297,4 +232,4 @@ function genPieOpt(width, height, keys, rds, optPlot = {}) {
 }
 
 
-export default genPieOpt
+export default genRoseOpt

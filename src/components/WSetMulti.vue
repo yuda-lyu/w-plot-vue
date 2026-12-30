@@ -1,8 +1,6 @@
 <template>
     <div
         style="display:inline-block;"
-        :changeTypeItems="changeTypeItems"
-        :changeKeySelect="changeKeySelect"
     >
 
         <div style="padding-bottom:5px;">
@@ -52,23 +50,39 @@
 <script>
 import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
-import merge from 'lodash-es/merge.js'
+import find from 'lodash-es/find.js'
 import size from 'lodash-es/size.js'
+import values from 'lodash-es/values.js'
+import isEqual from 'lodash-es/isEqual.js'
 import capitalize from 'lodash-es/capitalize.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
 import haskey from 'wsemi/src/haskey.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
+import isbol from 'wsemi/src/isbol.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import WTextSelect from 'w-component-vue/src/components/WTextSelect.vue'
 import WBar from './WBar.vue'
 import WPie from './WPie.vue'
 import WRose from './WRose.vue'
 import getPicSize from '../js/getPicSize.mjs'
+import getPlainOpt from '../js/getPlainOpt.mjs'
 
 
 /**
- * @vue-prop {Object} [opt={}] 輸入設定物件，併入所選圖型之設定後傳給該圖型之元件(WBar、WPie、WRose)，數值鍵之規則同該元件，預設{}
- * @vue-prop {Number} [opt.width=400] 輸入圖寬數字，單位px，亦可給數字字串，未給或非有效數字者(如'0x10'、'50%'、NaN、Infinity)使用400，預設400
+ * @vue-prop {String} [mode='multi'] 輸入模式字串，'one'為單組模式(只畫opt.rds之第一組，可選圓餅圖)，其餘為多組模式，預設'multi'
+ * @vue-prop {Object} [opt={}] 輸入設定物件，併入所選圖型之設定後傳給該圖型之元件(WBar、WPie、WRose)，各鍵之規則同該元件，opt為類別實例等非一般物件者整個視同未給，預設{}
+ * @vue-prop {Boolean} [opt.showLabels=true] 輸入是否顯示標籤布林值，為barShowLabels、pieShowLabels、roseShowLabels未給或非布林時所用之值，預設true
+ * @vue-prop {Boolean} [opt.barShowLabels] 輸入長條圖是否顯示標籤布林值，優先於opt.showLabels，預設無
+ * @vue-prop {Boolean} [opt.pieShowLabels] 輸入圓餅圖是否顯示標籤布林值，優先於opt.showLabels，預設無
+ * @vue-prop {Boolean} [opt.roseShowLabels] 輸入玫瑰圖是否顯示標籤布林值，優先於opt.showLabels，預設無
+ * @vue-prop {Boolean} [opt.showLegend=false] 輸入是否顯示圖例布林值，預設false
+ * @vue-prop {Number} [opt.width=400] 輸入圖寬數字，單位px，須大於0，亦可給數字字串，未給或無效者(如0、負數、'0x10'、'50%'、NaN、Infinity)使用400，預設400
  * @vue-prop {Number} [opt.height=400] 輸入圖高數字，單位px，規則同opt.width('50%'、'300px'亦使用400)，預設400
+ * @vue-prop {String} [textPlotType='Plot type'] 輸入圖型選單之標題字串，預設'Plot type'
+ * @vue-prop {Number} [widthSelect=260] 輸入圖型選單之寬度數字，單位px，預設260
+ * @vue-prop {String} [keySelect='bar-v-normal'] 輸入圖型鍵字串，多組模式可為'bar-v-normal'、'bar-v-stack-normal'、'bar-v-stack-percent'、'bar-h-normal'、'bar-h-normal-dense'、'bar-h-stack-normal'、'bar-h-stack-percent'、'rose-normal'，單組模式可為'bar-v-normal'、'bar-h-normal'、'bar-h-normal-dense'、'pie-normal'、'rose-normal'，不在可選清單內者顯示清單之第一項，值改變時改顯示新值，預設'bar-v-normal'
+ * @vue-prop {Object} [kpSelectText={}] 輸入圖型鍵與選單文字之對照物件，未給或為空物件者列出全部圖型，否則只列出有給者，皆不屬可選圖型者不畫圖，內容相同之新物件不視為改變，只改文字者不影響目前所選，預設{}
+ * @vue-event {String} update:keySelect 使用者選擇圖型時觸發，傳出圖型鍵字串
  */
 export default {
     components: {
@@ -84,7 +98,7 @@ export default {
         },
         opt: {
             type: Object,
-            default: () => {},
+            default: () => ({}),
         },
         textPlotType: {
             type: String,
@@ -100,7 +114,7 @@ export default {
         },
         kpSelectText: {
             type: Object,
-            default: () => {},
+            default: () => ({}),
         },
     },
     data: function() {
@@ -235,11 +249,50 @@ export default {
             typeItems: [],
 
             keySelectTrans: null,
-            typeSelect: null,
 
         }
     },
+    watch: {
+
+        //typeItemsNew, 須列於keySelect之前: 同時改變時先換清單, 再依新值選擇
+        typeItemsNew: {
+            immediate: true,
+            handler: function(typeItems) {
+                let vo = this
+
+                //check, 父層以物件字面值給kpSelectText時每次重繪皆為新物件, 內容相同者不視為改變
+                if (isEqual(typeItems, vo.typeItems)) {
+                    return
+                }
+
+                //save
+                vo.typeItems = typeItems
+
+                //updateTypeSelectByKey, 目前所選仍在新清單內者不變, 否則改為新清單之第一項
+                vo.updateTypeSelectByKey(vo.keySelectTrans)
+
+            },
+        },
+
+        keySelect: {
+            immediate: true,
+            handler: function(keySelect) {
+                let vo = this
+
+                //updateTypeSelectByKey
+                vo.updateTypeSelectByKey(keySelect)
+
+            },
+        },
+
+    },
     computed: {
+
+        //optPlain, 非一般物件之opt整個視同未給, 其後只使用此結果
+        optPlain: function() {
+            let vo = this
+            return getPlainOpt(vo.opt)
+        },
 
         typeItemsDef: function() {
             let vo = this
@@ -249,7 +302,7 @@ export default {
             return vo.typeItemsDefMulti
         },
 
-        changeTypeItems: function() {
+        typeItemsNew: function() {
             let vo = this
 
             //typeItems
@@ -272,36 +325,30 @@ export default {
             // console.log('kpSelectText', vo.kpSelectText)
             // console.log('typeItems', typeItems)
 
-            //save
-            vo.typeItems = typeItems
-
-            return ''
+            return typeItems
         },
 
-        changeKeySelect: function() {
+        //typeSelect, 目前所選之圖型, 清單為空時為null
+        typeSelect: function() {
             let vo = this
-
-            //updateTypeSelectByKey
-            vo.updateTypeSelectByKey(vo.keySelect)
-
-            return ''
+            return find(vo.typeItems, { key: vo.keySelectTrans }) || null
         },
 
         picWidth: function() {
             let vo = this
-            let w = getPicSize(vo.opt, 'width')
+            let w = getPicSize(vo.optPlain, 'width')
             return w
         },
 
         picHeight: function() {
             let vo = this
-            let h = getPicSize(vo.opt, 'height')
+            let h = getPicSize(vo.optPlain, 'height')
             return h
         },
 
         ks: function() {
             let vo = this
-            let ks = get(vo, 'opt.keys', [])
+            let ks = get(vo, 'optPlain.keys', [])
             return ks
         },
 
@@ -313,8 +360,10 @@ export default {
 
         cmp: function() {
             let vo = this
-            let type = get(vo, 'typeSelect.type', '')
-            type = capitalize(type)
+            if (!vo.typeSelect) {
+                return ''
+            }
+            let type = capitalize(vo.typeSelect.type)
             return `W${type}`
         },
 
@@ -323,17 +372,25 @@ export default {
 
             let vo = this
 
-            //showLabels
-            let showLabels = get(vo, 'opt.showLabels', true)
-            let barShowLabels = showLabels
-            let pieShowLabels = showLabels
-            let roseShowLabels = showLabels
+            //check
+            if (!vo.typeSelect) {
+                return null
+            }
+
+            //rdOpt, 各鍵給了而無效者取預設
+            let rdOpt = getOptReader('w-plot-vue WSetMulti', vo.optPlain)
+
+            //showLabels, 個別鍵優先, 其次為共用鍵
+            let showLabels = rdOpt('showLabels', true, isbol, 'a boolean')
+            let barShowLabels = rdOpt('barShowLabels', showLabels, isbol, 'a boolean')
+            let pieShowLabels = rdOpt('pieShowLabels', showLabels, isbol, 'a boolean')
+            let roseShowLabels = rdOpt('roseShowLabels', showLabels, isbol, 'a boolean')
 
             //showLegend
-            let showLegend = get(vo, 'opt.showLegend', false)
+            let showLegend = rdOpt('showLegend', false, isbol, 'a boolean')
 
             //rds
-            let rds = get(vo, 'opt.rds', [])
+            let rds = get(vo, 'optPlain.rds', [])
 
             //nrds
             let nrds = size(rds)
@@ -345,28 +402,24 @@ export default {
             }
             else if (vo.mode === 'one' && nrds > 1) {
                 console.log('size(opt.rds)>1')
-                rds = [rds[0]]
+                rds = [values(rds)[0]]
             }
 
-            //opt
+            //opt, 不改動使用端給予之物件
             let opt = null
             try {
-
-                //opt
-                opt = vo.opt
-                opt = cloneDeep(opt)
-                let optExt = get(vo, 'typeSelect.optExt', {})
-                optExt = cloneDeep(optExt)
-                let optSet = {
+                opt = {
+                    ...cloneDeep({
+                        ...vo.optPlain,
+                        rds,
+                    }),
+                    ...vo.typeSelect.optExt,
                     barShowLabels,
                     pieShowLabels,
                     roseShowLabels,
                     showLegend,
                 }
-                opt = merge(opt, optExt)
-                opt = merge(opt, optSet)
                 // console.log('opt', opt)
-
             }
             catch (err) {
                 console.log(err)
@@ -381,30 +434,16 @@ export default {
         updateTypeSelectByKey: function(keySelect) {
             let vo = this
 
-            //save keySelectTrans
-            vo.keySelectTrans = keySelect
+            //typeSelect, 不在清單內者取清單之第一項
+            let typeSelect = find(vo.typeItems, { key: keySelect }) || vo.typeItems[0]
 
-            //typeSelect
-            let typeSelect = null
-            each(vo.typeItems, (v) => {
-                if (v.key === keySelect) {
-                    typeSelect = v
-                    return false //跳出
-                }
-            })
-
-            //save
-            vo.typeSelect = typeSelect
-            // console.log('typeSelect', typeSelect)
+            //save keySelectTrans, 清單為空時保留原值, 待清單有項目時再選
+            vo.keySelectTrans = get(typeSelect, 'key', keySelect)
 
         },
 
         updateTypeSelectAndEmitKeySelect: function(typeSelect) {
             let vo = this
-
-            //save typeSelect
-            vo.typeSelect = typeSelect
-            // console.log('typeSelect', typeSelect)
 
             //keySelect
             let keySelect = get(typeSelect, 'key', '')

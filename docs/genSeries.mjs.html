@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="utf-8">
+    <title>genSeries.mjs - Documentation</title>
+    
+    
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc.css">
+    <script src="scripts/nav.js" defer></script>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav >
+    
+    
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-WBar.html">WBar</a></li><li><a href="module-WPie.html">WPie</a></li><li><a href="module-WPlot2d.html">WPlot2d</a></li><li><a href="module-WRose.html">WRose</a></li><li><a href="module-WSetMulti.html">WSetMulti</a></li><li><a href="module-WSetOne.html">WSetOne</a></li></ul><h3>Global</h3><ul><li><a href="global.html#fmtPercent">fmtPercent</a></li><li><a href="global.html#fmtRaw">fmtRaw</a></li><li><a href="global.html#genBarOpt">genBarOpt</a></li><li><a href="global.html#genPieOpt">genPieOpt</a></li><li><a href="global.html#genRoseOpt">genRoseOpt</a></li><li><a href="global.html#genSeries">genSeries</a></li><li><a href="global.html#getDefAxis">getDefAxis</a></li><li><a href="global.html#getDefChart">getDefChart</a></li><li><a href="global.html#getDefLegend">getDefLegend</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getFmtDig">getFmtDig</a></li><li><a href="global.html#getPicSize">getPicSize</a></li><li><a href="global.html#getPlainOpt">getPlainOpt</a></li><li><a href="global.html#setLegendLoc">setLegendLoc</a></li></ul>
+    
+</nav>
+
+<div id="main">
+    
+    <h1 class="page-title">genSeries.mjs</h1>
+    
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import get from 'lodash-es/get.js'
+import map from 'lodash-es/map.js'
+import each from 'lodash-es/each.js'
+import size from 'lodash-es/size.js'
+import cloneDeep from 'lodash-es/cloneDeep.js'
+import isobj from 'wsemi/src/isobj.mjs'
+import isearr from 'wsemi/src/isearr.mjs'
+import isestr from 'wsemi/src/isestr.mjs'
+import isPlainObj from 'wsemi/src/isPlainObj.mjs'
+
+
+//COLOR_KEYS, Highcharts之顏色物件(漸層、圖樣)所具之鍵
+let COLOR_KEYS = ['linearGradient', 'radialGradient', 'pattern', 'patternIndex']
+
+
+//hasOwn, 是否有自有鍵
+let hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k)
+
+
+//getOwn, 以使用端給予之鍵名取值, 只認自有鍵且鍵名整個當一個鍵: 不讀繼承成員(如constructor), 不把點號與括號解析為路徑; 取不到者為undefined
+let getOwn = (o, k) => {
+    if (o === null || typeof o !== 'object' || !hasOwn(o, k)) {
+        return undefined
+    }
+    return o[k]
+}
+
+
+//getColor, 取得Highcharts之顏色: 非空字串原樣; 非空字串之陣列為由上而下等分之漸層(只一個元素者取該元素); 顏色物件取其複本, 不與使用端共用參考, 使就地改動者看得出改變; 其餘視同未給而為undefined
+let getColor = (v) => {
+    if (isearr(v) &amp;&amp; size(v) === 1) {
+        v = v[0]
+    }
+    if (isestr(v)) {
+        return v
+    }
+    if (isearr(v) &amp;&amp; v.every(isestr)) {
+        let n = size(v)
+        return {
+            linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
+            stops: map(v, (c, kc) => {
+                return [kc / (n - 1), c]
+            }),
+        }
+    }
+    if (isPlainObj(v) &amp;&amp; COLOR_KEYS.some((k) => hasOwn(v, k))) {
+        return cloneDeep(v)
+    }
+    return undefined
+}
+
+
+/**
+ * 由類別與各組數據產生Highcharts之series，供長條、圓餅、玫瑰圖共用
+ *
+ * 數據、資料點與顏色皆以類別名讀取，只認自有鍵且類別名整個當一個鍵；資料無該類別者其值為null，資料點物件缺value者視同無該類別，並於主控台提示一次
+ *
+ * @param {Array} keys 輸入類別名陣列
+ * @param {Array} rds 輸入各組數據陣列，各元素為{name,color,data}，data之各鍵為類別名，值為數字或資料點物件{value,color}
+ * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {String|Array|Object} [opt.color=undefined] 輸入全部資料點共用之顏色，預設undefined
+ * @param {Object} [opt.kpColor=undefined] 輸入顏色對照物件，鍵為類別名，或為組序加點號加類別名(如'0.USA')，或為組序而值為以類別名為鍵之物件，組序自0起，預設undefined
+ * @returns {Array} 回傳series陣列，各元素為{name,data,color}，顏色依序取共用色、該組之color、類別對照、組序與類別對照、資料點之color
+ */
+function genSeries(keys, rds, opt = {}) {
+
+    //color, kpColor
+    let { color: colorAll, kpColor } = opt
+
+    //lack, 是否有資料點物件缺value
+    let lack = false
+
+    //ds
+    let ds = []
+    each(rds, (rd, krd) => {
+
+        //name
+        let name = get(rd, 'name', '')
+
+        //colorRd
+        let colorRd = get(rd, 'color')
+
+        //kpColorRd
+        let kpColorRd = getOwn(kpColor, krd)
+
+        //_data
+        let _data = get(rd, 'data')
+
+        //data
+        let colorFirst = null
+        let data = []
+        each(keys, (k) => {
+
+            //vo, 資料值或資料點物件
+            let vo = getOwn(_data, k)
+            if (isobj(vo) &amp;&amp; !hasOwn(vo, 'value')) {
+                lack = true
+                vo = undefined
+            }
+
+            //v
+            let v = isobj(vo) ? vo.value : vo
+            if (v === undefined) {
+                v = null
+            }
+
+            //color, 指定各資料點顏色
+            let color = getColor(colorAll) ||
+                getColor(colorRd) ||
+                getColor(getOwn(kpColor, k)) ||
+                getColor(getOwn(kpColor, `${krd}.${k}`)) ||
+                getColor(getOwn(kpColorRd, k)) ||
+                getColor(getOwn(vo, 'color'))
+
+            if (colorFirst === null) {
+                colorFirst = color
+            }
+
+            //push
+            data.push({
+                name: k,
+                y: v,
+                color,
+            })
+
+        })
+
+        //push
+        ds.push({
+            name,
+            data,
+            color: colorFirst,
+        })
+
+    })
+
+    //lack
+    if (lack) {
+        console.log('invalid data point: must have value, treated as no data')
+    }
+
+    return ds
+}
+
+
+export default genSeries
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+    
+    
+</div>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Wed Dec 30 2026 08:05:45 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/polyfill.js"></script>
+<script src="scripts/linenumber.js"></script>
+
+
+
+</body>
+</html>

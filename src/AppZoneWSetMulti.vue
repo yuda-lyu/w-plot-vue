@@ -94,7 +94,7 @@
                 <demolink
                     :pkgname="'w-plot-vue'"
                     :kbname="'w-set-multi'"
-                    :casename="'hide legned'"
+                    :casename="'hide legend'"
                 ></demolink>
 
                 <w-set-multi

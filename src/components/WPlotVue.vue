@@ -10,7 +10,7 @@ let WPlotVue = {
     install: function(Vue) {
         Vue.component('w-bar', WBar)
         Vue.component('w-pie', WPie)
-        Vue.component('w-plot-2-d', WPlot2d)
+        Vue.component('w-plot-2d', WPlot2d)
         Vue.component('w-rose', WRose)
         Vue.component('w-set-multi', WSetMulti)
         Vue.component('w-set-one', WSetOne)

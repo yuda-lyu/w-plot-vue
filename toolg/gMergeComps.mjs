@@ -33,8 +33,8 @@ function main() {
         //name_ext
         let name_ext = s[1]
 
-        //name_ori, name_kb
-        let name_kb = _.kebabCase(name_ori)
+        //name_ori, name_kb, kebabCase會拆開數字與其後之字母, 後接單一字母者(如2d)併回, 使WPlot2d為w-plot-2d
+        let name_kb = _.kebabCase(name_ori).replace(/(\d)-([a-z])(?=-|$)/g, '$1$2')
 
         //c1
         c1.push(`import ${name_ori} from './${name_all}'`)

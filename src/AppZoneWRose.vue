@@ -424,7 +424,7 @@
                 <demolink
                     :pkgname="'w-plot-vue'"
                     :kbname="'w-rose'"
-                    :casename="'multi-set && hide legned'"
+                    :casename="'multi-set && hide legend'"
                 ></demolink>
 
                 <w-rose

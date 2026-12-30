@@ -197,7 +197,7 @@
                 <demolink
                     :pkgname="'w-plot-vue'"
                     :kbname="'w-pie'"
-                    :casename="'one-set & hide legned'"
+                    :casename="'one-set & hide legend'"
                 ></demolink>
 
                 <w-pie

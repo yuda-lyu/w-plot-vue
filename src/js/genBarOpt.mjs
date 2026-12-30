@@ -1,25 +1,48 @@
-import get from 'lodash-es/get.js'
-import map from 'lodash-es/map.js'
-import each from 'lodash-es/each.js'
-import size from 'lodash-es/size.js'
 import merge from 'lodash-es/merge.js'
 // import range from 'lodash-es/range.js'
 // import cloneDeep from 'lodash-es/cloneDeep.js'
-import haskey from 'wsemi/src/haskey.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-// import isestr from 'wsemi/src/isestr.mjs'
-import iseobj from 'wsemi/src/iseobj.mjs'
-import isearr from 'wsemi/src/isearr.mjs'
+import isbol from 'wsemi/src/isbol.mjs'
+import isstr from 'wsemi/src/isstr.mjs'
+import getPlainOpt from './getPlainOpt.mjs'
+import genSeries from './genSeries.mjs'
 import getDefOpt from './getDefOpt.mjs'
 import getDefChart from './getDefChart.mjs'
 import getDefAxis from './getDefAxis.mjs'
 import getDefLegend from './getDefLegend.mjs'
 import setLegendLoc from './setLegendLoc.mjs'
+import { fmtPercent } from './labelFormatters.mjs'
 
 
+/**
+ * 產生長條圖之Highcharts設定物件
+ *
+ * @param {Number} width 輸入圖寬數字，單位px
+ * @param {Number} height 輸入圖高數字，單位px
+ * @param {Array} keys 輸入類別名陣列
+ * @param {Array} rds 輸入各組數據陣列，詳見genSeries
+ * @param {Object} [optPlot={}] 輸入繪圖設定物件，須為一般物件，非一般物件者整個視同未給，各鍵給了而無效者取預設，預設{}
+ * @param {String} [optPlot.direction='vertical'] 輸入方向字串，可為'vertical'、'horizontal'，預設'vertical'
+ * @param {String} [optPlot.barDisplay='separate'] 輸入多組之排列字串，可為'separate'、'stackNormal'、'stackPercent'，預設'separate'
+ * @param {String} [optPlot.xTitle=''] 輸入類別軸標題字串，預設''
+ * @param {String} [optPlot.yTitle=''] 輸入數值軸標題字串，預設''
+ * @param {String|Array|Object} [optPlot.barColor=undefined] 輸入全部長條共用之顏色，字串陣列為漸層，預設undefined
+ * @param {Object} [optPlot.barKpColor=undefined] 輸入顏色對照物件，鍵為類別名，或為組序加點號加類別名(如'0.USA')，或為組序而值為以類別名為鍵之物件，組序自0起，預設undefined
+ * @param {Number} [optPlot.barGroupWidthRatio=0.2] 輸入各類別兩側留白比例數字，須為0至1，預設0.2
+ * @param {Number} [optPlot.barWidthRatio=0.2] 輸入各長條兩側留白比例數字，須為0至1，預設0.2
+ * @param {Number} [optPlot.barBorderWidth=1] 輸入長條邊框寬數字，單位px，須不小於0，預設1
+ * @param {Number} [optPlot.barBorderRadius=4] 輸入長條圓角數字，單位px，須不小於0，預設4
+ * @param {Boolean} [optPlot.barShowLabels=true] 輸入是否顯示數值標籤布林值，預設true
+ * @param {Boolean} [optPlot.barUseInnerLabelsForHorizontal=false] 輸入橫向時是否將類別名顯示於圖內布林值，為true時左邊界固定為40而不採用marginLeft，預設false
+ * @param {Boolean} [optPlot.showLegend=false] 輸入是否顯示圖例布林值，預設false
+ * @returns {Object} 回傳Highcharts設定物件
+ */
 function genBarOpt(width, height, keys, rds, optPlot = {}) {
 
-    //rdOpt, 數值鍵經rdOpt.num取得數字
+    //optPlot, 非一般物件者整個視同未給
+    optPlot = getPlainOpt(optPlot)
+
+    //rdOpt, 各鍵給了而無效者取預設, 數值鍵經rdOpt.num取得數字
     let rdOpt = getOptReader('w-plot-vue genBarOpt', optPlot)
 
     //marginLeft, marginRight, marginTop, marginBottom, 未給或非有效數字為null, 沿用getDefChart之邊界
@@ -29,40 +52,28 @@ function genBarOpt(width, height, keys, rds, optPlot = {}) {
     let marginBottom = rdOpt.num('marginBottom', null)
 
     //direction
-    let direction = get(optPlot, 'direction', 'vertical')
-    if (direction !== 'vertical' && direction !== 'horizontal') {
-        direction = 'vertical'
-    }
+    let direction = rdOpt.enum('direction', 'vertical', ['vertical', 'horizontal'])
 
     //xTitle
-    let xTitle = get(optPlot, 'xTitle', '')
+    let xTitle = rdOpt('xTitle', '', isstr, 'a string')
 
     //yTitle
-    let yTitle = get(optPlot, 'yTitle', '')
-
-    //barColor
-    let barColor = get(optPlot, 'barColor', undefined)
-
-    //barKpColor
-    let barKpColor = get(optPlot, 'barKpColor', undefined)
+    let yTitle = rdOpt('yTitle', '', isstr, 'a string')
 
     //barGroupWidthRatio
-    let barGroupWidthRatio = get(optPlot, 'barGroupWidthRatio', 0.2)
+    let barGroupWidthRatio = rdOpt.num('barGroupWidthRatio', 0.2, { min: 0, max: 1 })
 
     //barWidthRatio
-    let barWidthRatio = get(optPlot, 'barWidthRatio', 0.2)
+    let barWidthRatio = rdOpt.num('barWidthRatio', 0.2, { min: 0, max: 1 })
 
     // //barPointWidth
-    // let barPointWidth = get(optPlot, 'barPointWidth', 13)
+    // let barPointWidth = rdOpt.num('barPointWidth', 13)
 
     //barBorderWidth
-    let barBorderWidth = get(optPlot, 'barBorderWidth', 1)
+    let barBorderWidth = rdOpt.num('barBorderWidth', 1, { min: 0 })
 
     //barDisplay
-    let barDisplay = get(optPlot, 'barDisplay', 'separate')
-    if (barDisplay !== 'separate' && barDisplay !== 'stackNormal' && barDisplay !== 'stackPercent') {
-        barDisplay = 'separate'
-    }
+    let barDisplay = rdOpt.enum('barDisplay', 'separate', ['separate', 'stackNormal', 'stackPercent'])
 
     //barStacking
     let barStacking
@@ -74,107 +85,23 @@ function genBarOpt(width, height, keys, rds, optPlot = {}) {
     }
 
     //barBorderRadius
-    let barBorderRadius = get(optPlot, 'barBorderRadius', 4)
+    let barBorderRadius = rdOpt.num('barBorderRadius', 4, { min: 0 })
 
     //barShowLabels
-    let barShowLabels = get(optPlot, 'barShowLabels', true)
+    let barShowLabels = rdOpt('barShowLabels', true, isbol, 'a boolean')
 
     //barUseInnerLabelsForHorizontal
-    let barUseInnerLabelsForHorizontal = get(optPlot, 'barUseInnerLabelsForHorizontal', false)
+    let barUseInnerLabelsForHorizontal = rdOpt('barUseInnerLabelsForHorizontal', false, isbol, 'a boolean')
 
     //showLegend
-    let showLegend = get(optPlot, 'showLegend', false)
+    let showLegend = rdOpt('showLegend', false, isbol, 'a boolean')
 
     //categories
     let categories = keys
     // console.log('categories', categories)
 
-    //gvc
-    let gvc = (color) => {
-        if (isearr(color)) {
-            let n = size(color)
-            if (n === 1) {
-                color = color[0]
-            }
-            else {
-                let stops = map(color, (c, kc) => {
-                    return [kc / (n - 1), c]
-                })
-                color = {
-                    linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-                    stops,
-                }
-            }
-        }
-        return color
-    }
-
     //ds
-    let ds = []
-    each(rds, (rd, krd) => {
-
-        //name
-        let name = get(rd, 'name', '')
-        // console.log('name', name)
-
-        //_color1
-        let _color1 = barColor
-
-        //_color2
-        let _color2 = get(rd, 'color', undefined)
-
-        //_data
-        let _data = get(rd, 'data', {})
-
-        //data
-        let colorFirst = null
-        let data = []
-        each(keys, (k) => {
-
-            //vo
-            let vo = get(_data, k, null)
-
-            //v
-            let v = vo
-            if (iseobj(v)) {
-                if (!haskey(v, 'value')) {
-                    throw new Error('bar data is an object but no value')
-                }
-                v = get(v, 'value', null)
-            }
-            // console.log(k, v)
-
-            //_color3, _color4, _color5
-            let _color3 = get(barKpColor, k, undefined)
-            let _color4 = get(barKpColor, `${krd}.${k}`, undefined)
-            let _color5 = get(vo, 'color', undefined)
-
-            //color
-            let color = gvc(_color1 || _color2 || _color3 || _color4 || _color5) //指定各bar顏色
-
-            if (colorFirst === null) {
-                colorFirst = color
-            }
-
-            //push
-            data.push({
-                name: k,
-                y: v,
-                color,
-            })
-
-        })
-        // console.log('colorFirst', colorFirst)
-        // console.log('data', data)
-
-        //push
-        ds.push({
-            name,
-            data,
-            color: colorFirst,
-        })
-
-    })
+    let ds = genSeries(keys, rds, { color: optPlot.barColor, kpColor: optPlot.barKpColor })
     // console.log('ds', ds)
 
     //dopt
@@ -183,8 +110,12 @@ function genBarOpt(width, height, keys, rds, optPlot = {}) {
     //dct
     let dct = getDefChart(optPlot)
 
-    //dax
-    let _dax1 = getDefAxis(optPlot)
+    //dax, 類別軸不採用vDig與softMax: 標籤為類別名須原樣顯示, 範圍為類別之個數
+    let _dax1 = getDefAxis({
+        ...optPlot,
+        vDig: undefined,
+        softMax: undefined,
+    })
     let _dax2 = {
         categories,
         // crosshair: true,
@@ -273,12 +204,10 @@ function genBarOpt(width, height, keys, rds, optPlot = {}) {
         if (direction === 'vertical') {
             optHc.chart.marginLeft += 11
         }
-        optHc.yAxis.labels.formatter = (hc) => {
-            return `${hc.value}%`
-        }
+        optHc.yAxis.labels.formatter = fmtPercent
     }
 
-    //horizontal, 會影響marginLeft故放margin後面
+    //horizontal, 會影響marginLeft故放margin後面; 內嵌標籤之位置依左邊界40計算, 故不採用使用端給予之marginLeft
     if (direction === 'horizontal' && barUseInnerLabelsForHorizontal) {
         optHc.chart.marginLeft = 40
         optHc.xAxis.title.margin = 21

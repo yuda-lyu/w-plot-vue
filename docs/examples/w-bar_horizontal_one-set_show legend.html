@@ -117,18 +117,20 @@
                 style="cursor:pointer;"
                 title="open for copy link to view component"
                 onclick="window.open('//yuda-lyu.github.io/w-plot-vue/examples/app.html?cmp='+this.innerText,'_blank')"
-            >w-rose</span>
+            >w-bar</span>
         </div>
         <div class="bk">
-            <div class="item">multi-set &amp;&amp; hide legned</div>
+            <div class="item">horizontal &amp; one-set &amp; show legend</div>
 
-            <w-rose
+            <w-bar
                 :opt="{
-                        ...WRose.opt2a,
-                        roseShowLabels:false,
-                        showLegend:false,
+                        ...WBar.opt1a,
+                        direction:'horizontal',
+                        marginLeft:80,
+                        legendPosition:'bottomright',
+                        showLegend:true,
                     }"
-            ></w-rose>
+            ></w-bar>
         </div>
     </div>
 
@@ -414,7 +416,7 @@
         }
       ];
       return {
-        WRose: {
+        WBar: {
           opt1a: {
             width: 400,
             height: 400,

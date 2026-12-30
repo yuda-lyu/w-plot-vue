@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-WBar.html">WBar</a></li><li><a href="module-WPie.html">WPie</a></li><li><a href="module-WPlot2d.html">WPlot2d</a></li><li><a href="module-WRose.html">WRose</a></li><li><a href="module-WSetMulti.html">WSetMulti</a></li><li><a href="module-WSetOne.html">WSetOne</a></li></ul><h3>Global</h3><ul><li><a href="global.html#getDefAxis">getDefAxis</a></li><li><a href="global.html#getDefChart">getDefChart</a></li><li><a href="global.html#getDefLegend">getDefLegend</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getPicSize">getPicSize</a></li><li><a href="global.html#setLegendLoc">setLegendLoc</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-WBar.html">WBar</a></li><li><a href="module-WPie.html">WPie</a></li><li><a href="module-WPlot2d.html">WPlot2d</a></li><li><a href="module-WRose.html">WRose</a></li><li><a href="module-WSetMulti.html">WSetMulti</a></li><li><a href="module-WSetOne.html">WSetOne</a></li></ul><h3>Global</h3><ul><li><a href="global.html#fmtPercent">fmtPercent</a></li><li><a href="global.html#fmtRaw">fmtRaw</a></li><li><a href="global.html#genBarOpt">genBarOpt</a></li><li><a href="global.html#genPieOpt">genPieOpt</a></li><li><a href="global.html#genRoseOpt">genRoseOpt</a></li><li><a href="global.html#genSeries">genSeries</a></li><li><a href="global.html#getDefAxis">getDefAxis</a></li><li><a href="global.html#getDefChart">getDefChart</a></li><li><a href="global.html#getDefLegend">getDefLegend</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getFmtDig">getFmtDig</a></li><li><a href="global.html#getPicSize">getPicSize</a></li><li><a href="global.html#getPlainOpt">getPlainOpt</a></li><li><a href="global.html#setLegendLoc">setLegendLoc</a></li></ul>
     
 </nav>
 
@@ -73,23 +73,83 @@
     </tr>
     </thead>
     <tbody><tr>
+        <td><code>mode</code></td>
+        <td>String</td>
+        <td><code>'multi'</code></td>
+        <td>No</td>
+        <td>輸入模式字串，'one'為單組模式(只畫opt.rds之第一組，可選圓餅圖)，其餘為多組模式，預設'multi'</td>
+    </tr><tr>
         <td><code>opt</code></td>
         <td>Object</td>
         <td><code>{}</code></td>
         <td>No</td>
-        <td>輸入設定物件，併入所選圖型之設定後傳給該圖型之元件(WBar、WPie、WRose)，數值鍵之規則同該元件，預設{}</td>
+        <td>輸入設定物件，併入所選圖型之設定後傳給該圖型之元件(WBar、WPie、WRose)，各鍵之規則同該元件，opt為類別實例等非一般物件者整個視同未給，預設{}</td>
+    </tr><tr>
+        <td><code>opt.showLabels</code></td>
+        <td>Boolean</td>
+        <td><code>true</code></td>
+        <td>No</td>
+        <td>輸入是否顯示標籤布林值，為barShowLabels、pieShowLabels、roseShowLabels未給或非布林時所用之值，預設true</td>
+    </tr><tr>
+        <td><code>opt.barShowLabels</code></td>
+        <td>Boolean</td>
+        <td>-</td>
+        <td>No</td>
+        <td>輸入長條圖是否顯示標籤布林值，優先於opt.showLabels，預設無</td>
+    </tr><tr>
+        <td><code>opt.pieShowLabels</code></td>
+        <td>Boolean</td>
+        <td>-</td>
+        <td>No</td>
+        <td>輸入圓餅圖是否顯示標籤布林值，優先於opt.showLabels，預設無</td>
+    </tr><tr>
+        <td><code>opt.roseShowLabels</code></td>
+        <td>Boolean</td>
+        <td>-</td>
+        <td>No</td>
+        <td>輸入玫瑰圖是否顯示標籤布林值，優先於opt.showLabels，預設無</td>
+    </tr><tr>
+        <td><code>opt.showLegend</code></td>
+        <td>Boolean</td>
+        <td><code>false</code></td>
+        <td>No</td>
+        <td>輸入是否顯示圖例布林值，預設false</td>
     </tr><tr>
         <td><code>opt.width</code></td>
         <td>Number</td>
         <td><code>400</code></td>
         <td>No</td>
-        <td>輸入圖寬數字，單位px，亦可給數字字串，未給或非有效數字者(如'0x10'、'50%'、NaN、Infinity)使用400，預設400</td>
+        <td>輸入圖寬數字，單位px，須大於0，亦可給數字字串，未給或無效者(如0、負數、'0x10'、'50%'、NaN、Infinity)使用400，預設400</td>
     </tr><tr>
         <td><code>opt.height</code></td>
         <td>Number</td>
         <td><code>400</code></td>
         <td>No</td>
         <td>輸入圖高數字，單位px，規則同opt.width('50%'、'300px'亦使用400)，預設400</td>
+    </tr><tr>
+        <td><code>textPlotType</code></td>
+        <td>String</td>
+        <td><code>'Plot type'</code></td>
+        <td>No</td>
+        <td>輸入圖型選單之標題字串，預設'Plot type'</td>
+    </tr><tr>
+        <td><code>widthSelect</code></td>
+        <td>Number</td>
+        <td><code>260</code></td>
+        <td>No</td>
+        <td>輸入圖型選單之寬度數字，單位px，預設260</td>
+    </tr><tr>
+        <td><code>keySelect</code></td>
+        <td>String</td>
+        <td><code>'bar-v-normal'</code></td>
+        <td>No</td>
+        <td>輸入圖型鍵字串，多組模式可為'bar-v-normal'、'bar-v-stack-normal'、'bar-v-stack-percent'、'bar-h-normal'、'bar-h-normal-dense'、'bar-h-stack-normal'、'bar-h-stack-percent'、'rose-normal'，單組模式可為'bar-v-normal'、'bar-h-normal'、'bar-h-normal-dense'、'pie-normal'、'rose-normal'，不在可選清單內者顯示清單之第一項，值改變時改顯示新值，預設'bar-v-normal'</td>
+    </tr><tr>
+        <td><code>kpSelectText</code></td>
+        <td>Object</td>
+        <td><code>{}</code></td>
+        <td>No</td>
+        <td>輸入圖型鍵與選單文字之對照物件，未給或為空物件者列出全部圖型，否則只列出有給者，皆不屬可選圖型者不畫圖，內容相同之新物件不視為改變，只改文字者不影響目前所選，預設{}</td>
     </tr></tbody>
 </table>
 
@@ -99,6 +159,22 @@
 
 
 
+
+<h3 class="subsection-title" style="margin-top: 1em" data-jsdoc-vuejs="section-event">Events</h3>
+<table data-jsdoc-vuejs="table-event">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Payload Type</th>
+        <th>Description</th>
+    </tr>
+    </thead>
+    <tbody><tr>
+        <td><code>update:keySelect</code></td>
+        <td>String</td>
+        <td>使用者選擇圖型時觸發，傳出圖型鍵字串</td>
+    </tr></tbody>
+</table>
 
 
 <div class="container-overview"><div><p> 
@@ -129,23 +205,83 @@
     </tr>
     </thead>
     <tbody><tr>
+        <td><code>mode</code></td>
+        <td>String</td>
+        <td><code>'multi'</code></td>
+        <td>No</td>
+        <td>輸入模式字串，'one'為單組模式(只畫opt.rds之第一組，可選圓餅圖)，其餘為多組模式，預設'multi'</td>
+    </tr><tr>
         <td><code>opt</code></td>
         <td>Object</td>
         <td><code>{}</code></td>
         <td>No</td>
-        <td>輸入設定物件，併入所選圖型之設定後傳給該圖型之元件(WBar、WPie、WRose)，數值鍵之規則同該元件，預設{}</td>
+        <td>輸入設定物件，併入所選圖型之設定後傳給該圖型之元件(WBar、WPie、WRose)，各鍵之規則同該元件，opt為類別實例等非一般物件者整個視同未給，預設{}</td>
+    </tr><tr>
+        <td><code>opt.showLabels</code></td>
+        <td>Boolean</td>
+        <td><code>true</code></td>
+        <td>No</td>
+        <td>輸入是否顯示標籤布林值，為barShowLabels、pieShowLabels、roseShowLabels未給或非布林時所用之值，預設true</td>
+    </tr><tr>
+        <td><code>opt.barShowLabels</code></td>
+        <td>Boolean</td>
+        <td>-</td>
+        <td>No</td>
+        <td>輸入長條圖是否顯示標籤布林值，優先於opt.showLabels，預設無</td>
+    </tr><tr>
+        <td><code>opt.pieShowLabels</code></td>
+        <td>Boolean</td>
+        <td>-</td>
+        <td>No</td>
+        <td>輸入圓餅圖是否顯示標籤布林值，優先於opt.showLabels，預設無</td>
+    </tr><tr>
+        <td><code>opt.roseShowLabels</code></td>
+        <td>Boolean</td>
+        <td>-</td>
+        <td>No</td>
+        <td>輸入玫瑰圖是否顯示標籤布林值，優先於opt.showLabels，預設無</td>
+    </tr><tr>
+        <td><code>opt.showLegend</code></td>
+        <td>Boolean</td>
+        <td><code>false</code></td>
+        <td>No</td>
+        <td>輸入是否顯示圖例布林值，預設false</td>
     </tr><tr>
         <td><code>opt.width</code></td>
         <td>Number</td>
         <td><code>400</code></td>
         <td>No</td>
-        <td>輸入圖寬數字，單位px，亦可給數字字串，未給或非有效數字者(如'0x10'、'50%'、NaN、Infinity)使用400，預設400</td>
+        <td>輸入圖寬數字，單位px，須大於0，亦可給數字字串，未給或無效者(如0、負數、'0x10'、'50%'、NaN、Infinity)使用400，預設400</td>
     </tr><tr>
         <td><code>opt.height</code></td>
         <td>Number</td>
         <td><code>400</code></td>
         <td>No</td>
         <td>輸入圖高數字，單位px，規則同opt.width('50%'、'300px'亦使用400)，預設400</td>
+    </tr><tr>
+        <td><code>textPlotType</code></td>
+        <td>String</td>
+        <td><code>'Plot type'</code></td>
+        <td>No</td>
+        <td>輸入圖型選單之標題字串，預設'Plot type'</td>
+    </tr><tr>
+        <td><code>widthSelect</code></td>
+        <td>Number</td>
+        <td><code>260</code></td>
+        <td>No</td>
+        <td>輸入圖型選單之寬度數字，單位px，預設260</td>
+    </tr><tr>
+        <td><code>keySelect</code></td>
+        <td>String</td>
+        <td><code>'bar-v-normal'</code></td>
+        <td>No</td>
+        <td>輸入圖型鍵字串，多組模式可為'bar-v-normal'、'bar-v-stack-normal'、'bar-v-stack-percent'、'bar-h-normal'、'bar-h-normal-dense'、'bar-h-stack-normal'、'bar-h-stack-percent'、'rose-normal'，單組模式可為'bar-v-normal'、'bar-h-normal'、'bar-h-normal-dense'、'pie-normal'、'rose-normal'，不在可選清單內者顯示清單之第一項，值改變時改顯示新值，預設'bar-v-normal'</td>
+    </tr><tr>
+        <td><code>kpSelectText</code></td>
+        <td>Object</td>
+        <td><code>{}</code></td>
+        <td>No</td>
+        <td>輸入圖型鍵與選單文字之對照物件，未給或為空物件者列出全部圖型，否則只列出有給者，皆不屬可選圖型者不畫圖，內容相同之新物件不視為改變，只改文字者不影響目前所選，預設{}</td>
     </tr></tbody>
 </table>
 
@@ -155,6 +291,22 @@
 
 
 
+
+<h3 class="subsection-title" style="margin-top: 1em" data-jsdoc-vuejs="section-event">Events</h3>
+<table data-jsdoc-vuejs="table-event">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Payload Type</th>
+        <th>Description</th>
+    </tr>
+    </thead>
+    <tbody><tr>
+        <td><code>update:keySelect</code></td>
+        <td>String</td>
+        <td>使用者選擇圖型時觸發，傳出圖型鍵字串</td>
+    </tr></tbody>
+</table>
 
 
 <div class="container-overview"><div><p> 
@@ -261,7 +413,7 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 13:38:43 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Wed Dec 30 2026 08:05:45 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

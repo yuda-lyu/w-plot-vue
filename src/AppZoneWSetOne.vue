@@ -91,7 +91,7 @@
                 <demolink
                     :pkgname="'w-plot-vue'"
                     :kbname="'w-set-one'"
-                    :casename="'show legned'"
+                    :casename="'show legend'"
                 ></demolink>
 
                 <w-set-one
