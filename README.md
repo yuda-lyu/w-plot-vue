@@ -148,6 +148,7 @@ export default {
 - **指定各類別、各組之顏色**:`barKpColor`、`pieKpColor`、`roseKpColor` 以類別名為鍵(`{ USA: '#f00' }`);多組要各自指定者,鍵為組序加點號加類別名(`{ '0.USA': '#f00', '1.USA': '#00f' }`),組序自 0 起。值可為顏色字串,或字串陣列(由上而下之漸層)。
 - **橫向長條圖之類別名顯示於圖內時不採用 `marginLeft`**:`direction` 為 `'horizontal'` 且 `barUseInnerLabelsForHorizontal` 為 `true` 者,左邊界固定為 40。
 - **`WSetOne`、`WSetMulti` 之標籤開關**:`barShowLabels`、`pieShowLabels`、`roseShowLabels` 優先於 `showLabels`,皆未給時為 `true`。
+- **`WPlot2d` 之資料量大時,請自給 `options.chart.width` 與 `options.chart.height`**:兩者皆有效(大於 0;圖高亦可為 `'50%'` 等百分比)時,`options` 直接交給圖表;缺任一者由組件補上,須先複製整份 `options`,每次 `options` 改變時執行一次(10 萬點約 7～98 毫秒,依資料點之寫法與電腦而定)。
 - **數值鍵之可用範圍**(超出範圍視同未給,取預設值):
 
 | 鍵 | 範圍 | 預設 |

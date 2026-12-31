@@ -4,8 +4,8 @@
 
 ## 版本
 
-- 套件版本`1.0.122`(`package.json`).
-- 標「晚於 1.0.122」者自該版之後起算;其破壞性變更見 README〈Breaking changes〉與規則帳本〈破壞性變更紀錄〉.
+- 套件版本`1.0.123`(`package.json`).
+- 標「晚於 1.0.122」者自該版之後起算(即 1.0.123 起);其破壞性變更見 README〈Breaking changes〉與規則帳本〈破壞性變更紀錄〉.
 
 ## 功能與狀態
 
@@ -32,4 +32,5 @@
 
 ## 最近一次驗證
 
+- 2027-01-01(so2061,晚於 1.0.123):只改 README,於〈注意〉寫明 `WPlot2d` 之資料量大時自給 `chart.width`、`chart.height` 即不複製 `options`;`src` 未改.全套(含 e2e)78 passing／0 failing(單次;依賴升為 wsemi 1.9.135 後主控另跑一次相同).`readme-lint`、`eol-check`、`private-guard`通過.
 - 2026-12-30(晚於 1.0.122):`unit-numeric`、`unit-options`、`unit-components`、`e2e-WPlotVue`(無頭瀏覽器)全數通過.三個產生函數於一般物件且各鍵為有效值時,輸出與 1.0.122 逐欄相同(3 組亂數種子,共 27000 份設定),類別軸不再採用 `vDig`、`softMax` 者除外.`dist` 未重建.
